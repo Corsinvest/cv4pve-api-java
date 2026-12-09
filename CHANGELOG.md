@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 The major and minor version follow Proxmox VE (9.2.x targets Proxmox VE 9.2); the patch number can include breaking changes, listed under "Changed (breaking)".
 
+## [9.3.0] - 2026-12-09
+
+### Added
+- Api: generated from Proxmox VE 9.3
+- Api: storage plugins, `getPlugins().getStorage()` on `/plugins/storage/plugin` and `/plugins/storage/plugin/{plugin}`
+- Api: multipath, `getCluster().getMultipath()`: `wwid` (`addWwid`, `updateWwid`, `removeWwid`) and `overrides` (`setOverrides`)
+- Api: SAN, `/cluster/san/status` and `/nodes/{node}/san` (`iscsi`, `luns`, `nvmeof`, with `disconnect` of an NVMe-oF controller); `nvmeofscan` on `/nodes/{node}/scan/nvmeof`
+- Api: access log, `accessLog` and `accessLogStats` on `/nodes/{node}/access-log`
+- Api: APT history, `history`, `termlog`, `transactionChangelogs`, `installedChangelog`, `updateChangelogs` on `/nodes/{node}/apt`
+- Api: guest agent `get-cpustats`, `get-disks`, `get-diskstats`, `get-load`
+- Api: `maintenanceSet` on `/nodes/{node}/maintenance`; `delete(digest)` on `/storage/{storage}`
+- Api: new parameters: `sync_time_on_resume` (`vmStart`, `vmResume`, snapshot `rollback`), `noautoscale` (Ceph `setFlags`), `token_policy` (cluster `setOptions`), `skip_freeze_fs` (replication `update`), `expression` (notification matcher `updateMatcher`, `migrate_to_expression` on `getMatcher`), `comment`, `digest`, `rename` (firewall alias `updateAlias`), `ct_zone`, `dedicated_vrf`, `route` (SDN zone `update`), `network` (`updatePoolDeprecated`)
+
+### Changed (breaking)
+- Api: `/cluster/ha/resources/{sid}/migrate` `migrate(resource_type, node)` was `migrate(node)`
+- Api: `/cluster/sdn/vnets/{vnet}/ips` `ipcreate`, `ipupdate`, `ipdelete` no longer take `zone`
+- Api: `/storage/{storage}` `update(type)` takes only the storage type: the options of each storage type are no longer method arguments
+- Api: the APT history filter is `package_`, because `package` is a Java keyword
+
 ## [9.2.3] - 2026-10-03
 
 ### Added
