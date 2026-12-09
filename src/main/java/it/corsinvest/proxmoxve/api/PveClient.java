@@ -26424,7 +26424,7 @@ public class PveClient extends PveClientBase {
                      *                      requests without any.
                      * @param bucket        The length of a histogram bucket in seconds, chosen for
                      *                      at most 300 buckets if not set.
-                     * @param client        Only requests from this client address.
+                     * @param client_       Only requests from this client address.
                      * @param max_status    Only responses with a known HTTP status code of at most
                      *                      this value.
                      * @param method        Only requests with this HTTP method.
@@ -26441,14 +26441,14 @@ public class PveClient extends PveClientBase {
                      * @return Result
                      */
 
-                    public Result accessLogStats(String auth_id, Boolean auth_id_exact, Long bucket, String client,
+                    public Result accessLogStats(String auth_id, Boolean auth_id_exact, Long bucket, String client_,
                             Integer max_status, String method, Integer min_status, String path, String path_group,
                             String search, Long since, Integer top, Long until) {
                         Map<String, Object> parameters = new HashMap<>();
                         parameters.put("auth-id", auth_id);
                         parameters.put("auth-id-exact", auth_id_exact);
                         parameters.put("bucket", bucket);
-                        parameters.put("client", client);
+                        parameters.put("client", client_);
                         parameters.put("max-status", max_status);
                         parameters.put("method", method);
                         parameters.put("min-status", min_status);
@@ -26493,7 +26493,7 @@ public class PveClient extends PveClientBase {
                  * @param auth_id_exact Whether 'auth-id' only matches itself as a whole, so a
                  *                      user does not match its API tokens, and '-' matches
                  *                      requests without any.
-                 * @param client        Only requests from this client address.
+                 * @param client_       Only requests from this client address.
                  * @param cursor        Continue with the requests logged before this position,
                  *                      the 'next-cursor' of the previous page.
                  * @param limit         The maximum number of requests to return.
@@ -26512,14 +26512,14 @@ public class PveClient extends PveClientBase {
                  * @return Result
                  */
 
-                public Result accessLog(String after, String auth_id, Boolean auth_id_exact, String client,
+                public Result accessLog(String after, String auth_id, Boolean auth_id_exact, String client_,
                         String cursor, Integer limit, Integer max_status, String method, Integer min_status,
                         String path, String path_group, String search, Long since, Long until) {
                     Map<String, Object> parameters = new HashMap<>();
                     parameters.put("after", after);
                     parameters.put("auth-id", auth_id);
                     parameters.put("auth-id-exact", auth_id_exact);
-                    parameters.put("client", client);
+                    parameters.put("client", client_);
                     parameters.put("cursor", cursor);
                     parameters.put("limit", limit);
                     parameters.put("max-status", max_status);
