@@ -53,14 +53,14 @@ Maven:
 <dependency>
     <groupId>it.corsinvest.proxmoxve</groupId>
     <artifactId>cv4pve-api-java</artifactId>
-    <version>9.2.3</version>
+    <version>9.3.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation 'it.corsinvest.proxmoxve:cv4pve-api-java:9.2.3'
+implementation 'it.corsinvest.proxmoxve:cv4pve-api-java:9.3.0'
 ```
 
 ```java

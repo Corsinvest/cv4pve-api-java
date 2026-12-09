@@ -32,6 +32,12 @@ public class PveClient extends PveClientBase {
         client = this;
     }
 
+    private PVEAccess access;
+
+    public PVEAccess getAccess() {
+        return access == null ? (access = new PVEAccess(client)) : access;
+    }
+
     private PVECluster cluster;
 
     public PVECluster getCluster() {
@@ -44,16 +50,10 @@ public class PveClient extends PveClientBase {
         return nodes == null ? (nodes = new PVENodes(client)) : nodes;
     }
 
-    private PVEStorage storage;
+    private PVEPlugins plugins;
 
-    public PVEStorage getStorage() {
-        return storage == null ? (storage = new PVEStorage(client)) : storage;
-    }
-
-    private PVEAccess access;
-
-    public PVEAccess getAccess() {
-        return access == null ? (access = new PVEAccess(client)) : access;
+    public PVEPlugins getPlugins() {
+        return plugins == null ? (plugins = new PVEPlugins(client)) : plugins;
     }
 
     private PVEPools pools;
@@ -62,10 +62,1606 @@ public class PveClient extends PveClientBase {
         return pools == null ? (pools = new PVEPools(client)) : pools;
     }
 
+    private PVEStorage storage;
+
+    public PVEStorage getStorage() {
+        return storage == null ? (storage = new PVEStorage(client)) : storage;
+    }
+
     private PVEVersion version;
 
     public PVEVersion getVersion() {
         return version == null ? (version = new PVEVersion(client)) : version;
+    }
+
+    public class PVEAccess {
+        private final PveClient client;
+
+        protected PVEAccess(PveClient client) {
+            this.client = client;
+
+        }
+
+        private PVEUsers users;
+
+        public PVEUsers getUsers() {
+            return users == null ? (users = new PVEUsers(client)) : users;
+        }
+
+        private PVEGroups groups;
+
+        public PVEGroups getGroups() {
+            return groups == null ? (groups = new PVEGroups(client)) : groups;
+        }
+
+        private PVERoles roles;
+
+        public PVERoles getRoles() {
+            return roles == null ? (roles = new PVERoles(client)) : roles;
+        }
+
+        private PVEAcl acl;
+
+        public PVEAcl getAcl() {
+            return acl == null ? (acl = new PVEAcl(client)) : acl;
+        }
+
+        private PVEDomains domains;
+
+        public PVEDomains getDomains() {
+            return domains == null ? (domains = new PVEDomains(client)) : domains;
+        }
+
+        private PVEOpenid openid;
+
+        public PVEOpenid getOpenid() {
+            return openid == null ? (openid = new PVEOpenid(client)) : openid;
+        }
+
+        private PVETfa tfa;
+
+        public PVETfa getTfa() {
+            return tfa == null ? (tfa = new PVETfa(client)) : tfa;
+        }
+
+        private PVETicket ticket;
+
+        public PVETicket getTicket() {
+            return ticket == null ? (ticket = new PVETicket(client)) : ticket;
+        }
+
+        private PVEVncticket vncticket;
+
+        public PVEVncticket getVncticket() {
+            return vncticket == null ? (vncticket = new PVEVncticket(client)) : vncticket;
+        }
+
+        private PVEPassword password;
+
+        public PVEPassword getPassword() {
+            return password == null ? (password = new PVEPassword(client)) : password;
+        }
+
+        private PVEPermissions permissions;
+
+        public PVEPermissions getPermissions() {
+            return permissions == null ? (permissions = new PVEPermissions(client)) : permissions;
+        }
+
+        public class PVEUsers {
+            private final PveClient client;
+
+            protected PVEUsers(PveClient client) {
+                this.client = client;
+
+            }
+
+            public PVEUseridItem get(Object userid) {
+                return new PVEUseridItem(client, userid);
+            }
+
+            public class PVEUseridItem {
+                private final PveClient client;
+                private final Object userid;
+
+                protected PVEUseridItem(PveClient client, Object userid) {
+                    this.client = client;
+                    this.userid = userid;
+                }
+
+                private PVETfa tfa;
+
+                public PVETfa getTfa() {
+                    return tfa == null ? (tfa = new PVETfa(client, this.userid)) : tfa;
+                }
+
+                private PVEUnlockTfa unlockTfa;
+
+                public PVEUnlockTfa getUnlockTfa() {
+                    return unlockTfa == null ? (unlockTfa = new PVEUnlockTfa(client, this.userid)) : unlockTfa;
+                }
+
+                private PVEToken token;
+
+                public PVEToken getToken() {
+                    return token == null ? (token = new PVEToken(client, this.userid)) : token;
+                }
+
+                public class PVETfa {
+                    private final PveClient client;
+                    private final Object userid;
+
+                    protected PVETfa(PveClient client, Object userid) {
+                        this.client = client;
+                        this.userid = userid;
+                    }
+
+                    /**
+                     * Get user TFA types (Personal and Realm).
+                     * 
+                     * @param multiple Request all entries as an array.
+                     * @return Result
+                     */
+
+                    public Result readUserTfaType(Boolean multiple) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("multiple", multiple);
+                        return client.get("/access/users/" + this.userid + "/tfa", parameters);
+                    }
+
+                    /**
+                     * Get user TFA types (Personal and Realm).
+                     * 
+                     * @return Result
+                     */
+
+                    public Result readUserTfaType() {
+                        return client.get("/access/users/" + this.userid + "/tfa", null);
+                    }
+
+                }
+
+                public class PVEUnlockTfa {
+                    private final PveClient client;
+                    private final Object userid;
+
+                    protected PVEUnlockTfa(PveClient client, Object userid) {
+                        this.client = client;
+                        this.userid = userid;
+                    }
+
+                    /**
+                     * Unlock a user's TFA authentication.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result unlockTfa() {
+                        return client.set("/access/users/" + this.userid + "/unlock-tfa", null);
+                    }
+
+                }
+
+                public class PVEToken {
+                    private final PveClient client;
+                    private final Object userid;
+
+                    protected PVEToken(PveClient client, Object userid) {
+                        this.client = client;
+                        this.userid = userid;
+                    }
+
+                    public PVETokenidItem get(Object tokenid) {
+                        return new PVETokenidItem(client, this.userid, tokenid);
+                    }
+
+                    public class PVETokenidItem {
+                        private final PveClient client;
+                        private final Object userid;
+                        private final Object tokenid;
+
+                        protected PVETokenidItem(PveClient client, Object userid, Object tokenid) {
+                            this.client = client;
+                            this.userid = userid;
+                            this.tokenid = tokenid;
+                        }
+
+                        /**
+                         * Remove API token for a specific user.
+                         * 
+                         * @return Result
+                         */
+
+                        public Result removeToken() {
+                            return client.delete("/access/users/" + this.userid + "/token/" + this.tokenid + "", null);
+                        }
+
+                        /**
+                         * Get specific API token information.
+                         * 
+                         * @return Result
+                         */
+
+                        public Result readToken() {
+                            return client.get("/access/users/" + this.userid + "/token/" + this.tokenid + "", null);
+                        }
+
+                        /**
+                         * Generate a new API token for a specific user. NOTE: returns API token value,
+                         * which needs to be stored as it cannot be retrieved afterwards!
+                         * 
+                         * @param comment
+                         * @param expire  API token expiration date (seconds since epoch). '0' means no
+                         *                expiration date, or the maximum lifetime if the datacenter
+                         *                token policy sets 'default-to-max-lifetime'.
+                         * @param privsep Restrict API token privileges with separate ACLs (default), or
+                         *                give full privileges of corresponding user.
+                         * @return Result
+                         */
+
+                        public Result generateToken(String comment, Integer expire, Boolean privsep) {
+                            Map<String, Object> parameters = new HashMap<>();
+                            parameters.put("comment", comment);
+                            parameters.put("expire", expire);
+                            parameters.put("privsep", privsep);
+                            return client.create("/access/users/" + this.userid + "/token/" + this.tokenid + "",
+                                    parameters);
+                        }
+
+                        /**
+                         * Generate a new API token for a specific user. NOTE: returns API token value,
+                         * which needs to be stored as it cannot be retrieved afterwards!
+                         * 
+                         * @return Result
+                         */
+
+                        public Result generateToken() {
+                            return client.create("/access/users/" + this.userid + "/token/" + this.tokenid + "", null);
+                        }
+
+                        /**
+                         * Update API token for a specific user. NOTE: when 'regenerate' is set, the
+                         * returned token value needs to be stored as it cannot be retrieved afterwards!
+                         * 
+                         * @param comment
+                         * @param delete     A list of settings you want to delete.
+                         * @param expire     API token expiration date (seconds since epoch). '0' means
+                         *                   no expiration date.
+                         * @param privsep    Restrict API token privileges with separate ACLs (default),
+                         *                   or give full privileges of corresponding user.
+                         * @param regenerate Regenerate the token's secret value. All users of the
+                         *                   previous secret will lose access after this operation.
+                         * @return Result
+                         */
+
+                        public Result updateTokenInfo(String comment, String delete, Integer expire, Boolean privsep,
+                                Boolean regenerate) {
+                            Map<String, Object> parameters = new HashMap<>();
+                            parameters.put("comment", comment);
+                            parameters.put("delete", delete);
+                            parameters.put("expire", expire);
+                            parameters.put("privsep", privsep);
+                            parameters.put("regenerate", regenerate);
+                            return client.set("/access/users/" + this.userid + "/token/" + this.tokenid + "",
+                                    parameters);
+                        }
+
+                        /**
+                         * Update API token for a specific user. NOTE: when 'regenerate' is set, the
+                         * returned token value needs to be stored as it cannot be retrieved afterwards!
+                         * 
+                         * @return Result
+                         */
+
+                        public Result updateTokenInfo() {
+                            return client.set("/access/users/" + this.userid + "/token/" + this.tokenid + "", null);
+                        }
+
+                    }
+
+                    /**
+                     * Get user API tokens.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result tokenIndex() {
+                        return client.get("/access/users/" + this.userid + "/token", null);
+                    }
+
+                }
+
+                /**
+                 * Delete user.
+                 * 
+                 * @return Result
+                 */
+
+                public Result deleteUser() {
+                    return client.delete("/access/users/" + this.userid + "", null);
+                }
+
+                /**
+                 * Get user configuration.
+                 * 
+                 * @return Result
+                 */
+
+                public Result readUser() {
+                    return client.get("/access/users/" + this.userid + "", null);
+                }
+
+                /**
+                 * Update user configuration.
+                 * 
+                 * @param append
+                 * @param comment
+                 * @param email
+                 * @param enable    Enable the account (default). You can set this to '0' to
+                 *                  disable the account
+                 * @param expire    Account expiration date (seconds since epoch). '0' means no
+                 *                  expiration date.
+                 * @param firstname
+                 * @param groups
+                 * @param keys      Keys for two factor auth (yubico).
+                 * @param lastname
+                 * @return Result
+                 */
+
+                public Result updateUser(Boolean append, String comment, String email, Boolean enable, Integer expire,
+                        String firstname, String groups, String keys, String lastname) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("append", append);
+                    parameters.put("comment", comment);
+                    parameters.put("email", email);
+                    parameters.put("enable", enable);
+                    parameters.put("expire", expire);
+                    parameters.put("firstname", firstname);
+                    parameters.put("groups", groups);
+                    parameters.put("keys", keys);
+                    parameters.put("lastname", lastname);
+                    return client.set("/access/users/" + this.userid + "", parameters);
+                }
+
+                /**
+                 * Update user configuration.
+                 * 
+                 * @return Result
+                 */
+
+                public Result updateUser() {
+                    return client.set("/access/users/" + this.userid + "", null);
+                }
+
+            }
+
+            /**
+             * User index.
+             * 
+             * @param enabled Optional filter for enable property.
+             * @param full    Include group and token information.
+             * @return Result
+             */
+
+            public Result index(Boolean enabled, Boolean full) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("enabled", enabled);
+                parameters.put("full", full);
+                return client.get("/access/users", parameters);
+            }
+
+            /**
+             * User index.
+             * 
+             * @return Result
+             */
+
+            public Result index() {
+                return client.get("/access/users", null);
+            }
+
+            /**
+             * Create new user.
+             * 
+             * @param userid    Full User ID, in the `name@realm` format.
+             * @param comment
+             * @param email
+             * @param enable    Enable the account (default). You can set this to '0' to
+             *                  disable the account
+             * @param expire    Account expiration date (seconds since epoch). '0' means no
+             *                  expiration date.
+             * @param firstname
+             * @param groups
+             * @param keys      Keys for two factor auth (yubico).
+             * @param lastname
+             * @param password  Initial password.
+             * @return Result
+             */
+
+            public Result createUser(String userid, String comment, String email, Boolean enable, Integer expire,
+                    String firstname, String groups, String keys, String lastname, String password) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("userid", userid);
+                parameters.put("comment", comment);
+                parameters.put("email", email);
+                parameters.put("enable", enable);
+                parameters.put("expire", expire);
+                parameters.put("firstname", firstname);
+                parameters.put("groups", groups);
+                parameters.put("keys", keys);
+                parameters.put("lastname", lastname);
+                parameters.put("password", password);
+                return client.create("/access/users", parameters);
+            }
+
+            /**
+             * Create new user.
+             * 
+             * @param userid Full User ID, in the `name@realm` format.
+             * @return Result
+             */
+
+            public Result createUser(String userid) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("userid", userid);
+                return client.create("/access/users", parameters);
+            }
+
+        }
+
+        public class PVEGroups {
+            private final PveClient client;
+
+            protected PVEGroups(PveClient client) {
+                this.client = client;
+
+            }
+
+            public PVEGroupidItem get(Object groupid) {
+                return new PVEGroupidItem(client, groupid);
+            }
+
+            public class PVEGroupidItem {
+                private final PveClient client;
+                private final Object groupid;
+
+                protected PVEGroupidItem(PveClient client, Object groupid) {
+                    this.client = client;
+                    this.groupid = groupid;
+                }
+
+                /**
+                 * Delete group.
+                 * 
+                 * @return Result
+                 */
+
+                public Result deleteGroup() {
+                    return client.delete("/access/groups/" + this.groupid + "", null);
+                }
+
+                /**
+                 * Get group configuration.
+                 * 
+                 * @return Result
+                 */
+
+                public Result readGroup() {
+                    return client.get("/access/groups/" + this.groupid + "", null);
+                }
+
+                /**
+                 * Update group data.
+                 * 
+                 * @param comment
+                 * @return Result
+                 */
+
+                public Result updateGroup(String comment) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("comment", comment);
+                    return client.set("/access/groups/" + this.groupid + "", parameters);
+                }
+
+                /**
+                 * Update group data.
+                 * 
+                 * @return Result
+                 */
+
+                public Result updateGroup() {
+                    return client.set("/access/groups/" + this.groupid + "", null);
+                }
+
+            }
+
+            /**
+             * Group index.
+             * 
+             * @return Result
+             */
+
+            public Result index() {
+                return client.get("/access/groups", null);
+            }
+
+            /**
+             * Create new group.
+             * 
+             * @param groupid
+             * @param comment
+             * @return Result
+             */
+
+            public Result createGroup(String groupid, String comment) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("groupid", groupid);
+                parameters.put("comment", comment);
+                return client.create("/access/groups", parameters);
+            }
+
+            /**
+             * Create new group.
+             * 
+             * @param groupid
+             * @return Result
+             */
+
+            public Result createGroup(String groupid) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("groupid", groupid);
+                return client.create("/access/groups", parameters);
+            }
+
+        }
+
+        public class PVERoles {
+            private final PveClient client;
+
+            protected PVERoles(PveClient client) {
+                this.client = client;
+
+            }
+
+            public PVERoleidItem get(Object roleid) {
+                return new PVERoleidItem(client, roleid);
+            }
+
+            public class PVERoleidItem {
+                private final PveClient client;
+                private final Object roleid;
+
+                protected PVERoleidItem(PveClient client, Object roleid) {
+                    this.client = client;
+                    this.roleid = roleid;
+                }
+
+                /**
+                 * Delete role.
+                 * 
+                 * @return Result
+                 */
+
+                public Result deleteRole() {
+                    return client.delete("/access/roles/" + this.roleid + "", null);
+                }
+
+                /**
+                 * Get role configuration.
+                 * 
+                 * @return Result
+                 */
+
+                public Result readRole() {
+                    return client.get("/access/roles/" + this.roleid + "", null);
+                }
+
+                /**
+                 * Update an existing role.
+                 * 
+                 * @param append
+                 * @param privs
+                 * @return Result
+                 */
+
+                public Result updateRole(Boolean append, String privs) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("append", append);
+                    parameters.put("privs", privs);
+                    return client.set("/access/roles/" + this.roleid + "", parameters);
+                }
+
+                /**
+                 * Update an existing role.
+                 * 
+                 * @return Result
+                 */
+
+                public Result updateRole() {
+                    return client.set("/access/roles/" + this.roleid + "", null);
+                }
+
+            }
+
+            /**
+             * Role index.
+             * 
+             * @return Result
+             */
+
+            public Result index() {
+                return client.get("/access/roles", null);
+            }
+
+            /**
+             * Create new role.
+             * 
+             * @param roleid
+             * @param privs
+             * @return Result
+             */
+
+            public Result createRole(String roleid, String privs) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("roleid", roleid);
+                parameters.put("privs", privs);
+                return client.create("/access/roles", parameters);
+            }
+
+            /**
+             * Create new role.
+             * 
+             * @param roleid
+             * @return Result
+             */
+
+            public Result createRole(String roleid) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("roleid", roleid);
+                return client.create("/access/roles", parameters);
+            }
+
+        }
+
+        public class PVEAcl {
+            private final PveClient client;
+
+            protected PVEAcl(PveClient client) {
+                this.client = client;
+
+            }
+
+            /**
+             * Get Access Control List (ACLs).
+             * 
+             * @return Result
+             */
+
+            public Result readAcl() {
+                return client.get("/access/acl", null);
+            }
+
+            /**
+             * Update Access Control List (add or remove permissions).
+             * 
+             * @param path      Access control path
+             * @param roles     List of roles.
+             * @param delete    Remove permissions (instead of adding it).
+             * @param groups    List of groups.
+             * @param propagate Allow to propagate (inherit) permissions.
+             * @param tokens    List of API tokens.
+             * @param users     List of users.
+             * @return Result
+             */
+
+            public Result updateAcl(String path, String roles, Boolean delete, String groups, Boolean propagate,
+                    String tokens, String users) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("path", path);
+                parameters.put("roles", roles);
+                parameters.put("delete", delete);
+                parameters.put("groups", groups);
+                parameters.put("propagate", propagate);
+                parameters.put("tokens", tokens);
+                parameters.put("users", users);
+                return client.set("/access/acl", parameters);
+            }
+
+            /**
+             * Update Access Control List (add or remove permissions).
+             * 
+             * @param path  Access control path
+             * @param roles List of roles.
+             * @return Result
+             */
+
+            public Result updateAcl(String path, String roles) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("path", path);
+                parameters.put("roles", roles);
+                return client.set("/access/acl", parameters);
+            }
+
+        }
+
+        public class PVEDomains {
+            private final PveClient client;
+
+            protected PVEDomains(PveClient client) {
+                this.client = client;
+
+            }
+
+            public PVERealmItem get(Object realm) {
+                return new PVERealmItem(client, realm);
+            }
+
+            public class PVERealmItem {
+                private final PveClient client;
+                private final Object realm;
+
+                protected PVERealmItem(PveClient client, Object realm) {
+                    this.client = client;
+                    this.realm = realm;
+                }
+
+                private PVESync sync;
+
+                public PVESync getSync() {
+                    return sync == null ? (sync = new PVESync(client, this.realm)) : sync;
+                }
+
+                public class PVESync {
+                    private final PveClient client;
+                    private final Object realm;
+
+                    protected PVESync(PveClient client, Object realm) {
+                        this.client = client;
+                        this.realm = realm;
+                    }
+
+                    /**
+                     * Syncs users and/or groups from the configured LDAP to user.cfg. NOTE: Synced
+                     * groups will have the name 'name-$realm', so make sure those groups do not
+                     * exist to prevent overwriting.
+                     * 
+                     * @param dry_run         If set, does not write anything.
+                     * @param enable_new      Enable newly synced users immediately.
+                     * @param full            DEPRECATED: use 'remove-vanished' instead. If set,
+                     *                        uses the LDAP Directory as source of truth, deleting
+                     *                        users or groups not returned from the sync and
+                     *                        removing all locally modified properties of synced
+                     *                        users. If not set, only syncs information which is
+                     *                        present in the synced data, and does not delete or
+                     *                        modify anything else.
+                     * @param purge           DEPRECATED: use 'remove-vanished' instead. Remove ACLs
+                     *                        for users or groups which were removed from the config
+                     *                        during a sync.
+                     * @param remove_vanished A semicolon-separated list of things to remove when
+                     *                        they or the user vanishes during a sync. The following
+                     *                        values are possible: 'entry' removes the user/group
+                     *                        when not returned from the sync. 'properties' removes
+                     *                        the set properties on existing user/group that do not
+                     *                        appear in the source (even custom ones). 'acl' removes
+                     *                        acls when the user/group is not returned from the
+                     *                        sync. Instead of a list it also can be 'none' (the
+                     *                        default).
+                     * @param scope           Select what to sync.
+                     *                        Enum: users,groups,both
+                     * @return Result
+                     */
+
+                    public Result sync(Boolean dry_run, Boolean enable_new, Boolean full, Boolean purge,
+                            String remove_vanished, String scope) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("dry-run", dry_run);
+                        parameters.put("enable-new", enable_new);
+                        parameters.put("full", full);
+                        parameters.put("purge", purge);
+                        parameters.put("remove-vanished", remove_vanished);
+                        parameters.put("scope", scope);
+                        return client.create("/access/domains/" + this.realm + "/sync", parameters);
+                    }
+
+                    /**
+                     * Syncs users and/or groups from the configured LDAP to user.cfg. NOTE: Synced
+                     * groups will have the name 'name-$realm', so make sure those groups do not
+                     * exist to prevent overwriting.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result sync() {
+                        return client.create("/access/domains/" + this.realm + "/sync", null);
+                    }
+
+                }
+
+                /**
+                 * Delete an authentication server.
+                 * 
+                 * @return Result
+                 */
+
+                public Result delete() {
+                    return client.delete("/access/domains/" + this.realm + "", null);
+                }
+
+                /**
+                 * Get auth server configuration.
+                 * 
+                 * @return Result
+                 */
+
+                public Result read() {
+                    return client.get("/access/domains/" + this.realm + "", null);
+                }
+
+                /**
+                 * Update authentication server settings.
+                 * 
+                 * @param acr_values            Specifies the Authentication Context Class
+                 *                              Reference values that theAuthorization Server is
+                 *                              being requested to use for the Auth Request.
+                 * @param audiences             A list of audiences that the OpenID Issuer may
+                 *                              include that are accepted in addition to
+                 *                              'client-id'.
+                 * @param autocreate            Automatically create users if they do not exist.
+                 * @param base_dn               LDAP base domain name
+                 * @param bind_dn               LDAP bind domain name
+                 * @param capath                Path to the CA certificate store
+                 * @param case_sensitive        username is case-sensitive
+                 * @param cert                  Path to the client certificate
+                 * @param certkey               Path to the client certificate key
+                 * @param check_connection      Check bind connection to the server.
+                 * @param client_id             OpenID Client ID
+                 * @param client_key            OpenID Client Key
+                 * @param comment               Description.
+                 * @param default_              Use this as default realm
+                 * @param delete                A list of settings you want to delete.
+                 * @param digest                Prevent changes if current configuration file
+                 *                              has a different digest. This can be used to
+                 *                              prevent concurrent modifications.
+                 * @param domain                AD domain name
+                 * @param filter                LDAP filter for user sync.
+                 * @param group_classes         The objectclasses for groups.
+                 * @param group_dn              LDAP base domain name for group sync. If not
+                 *                              set, the base_dn will be used.
+                 * @param group_filter          LDAP filter for group sync.
+                 * @param group_name_attr       LDAP attribute representing a groups name. If
+                 *                              not set or found, the first value of the DN will
+                 *                              be used as name.
+                 * @param groups_autocreate     Automatically create groups if they do not
+                 *                              exist.
+                 * @param groups_claim          OpenID claim used to retrieve groups with.
+                 * @param groups_overwrite      All groups will be overwritten for the user on
+                 *                              login.
+                 * @param issuer_url            OpenID Issuer Url
+                 * @param mode                  LDAP protocol mode.
+                 *                              Enum: ldap,ldaps,ldap+starttls
+                 * @param password              LDAP bind password. Will be stored in
+                 *                              '/etc/pve/priv/realm/&lt;REALM&gt;.pw'.
+                 * @param port                  Server port.
+                 * @param prompt                Specifies whether the Authorization Server
+                 *                              prompts the End-User for reauthentication and
+                 *                              consent.
+                 * @param query_userinfo        Enables querying the userinfo endpoint for
+                 *                              claims values.
+                 * @param scopes                Specifies the scopes (user details) that should
+                 *                              be authorized and returned, for example 'email'
+                 *                              or 'profile'.
+                 * @param secure                Use secure LDAPS protocol. DEPRECATED: use
+                 *                              'mode' instead.
+                 * @param server1               Server IP address (or DNS name)
+                 * @param server2               Fallback Server IP address (or DNS name)
+                 * @param sslversion            LDAPS TLS/SSL version. It's not recommended to
+                 *                              use version older than 1.2!
+                 *                              Enum: tlsv1,tlsv1_1,tlsv1_2,tlsv1_3
+                 * @param sync_defaults_options The default options for behavior of
+                 *                              synchronizations.
+                 * @param sync_attributes       Comma separated list of key=value pairs for
+                 *                              specifying which LDAP attributes map to which
+                 *                              PVE user field. For example, to map the LDAP
+                 *                              attribute 'mail' to PVEs 'email', write
+                 *                              'email=mail'. By default, each PVE user field is
+                 *                              represented by an LDAP attribute of the same
+                 *                              name.
+                 * @param tfa                   Use Two-factor authentication.
+                 * @param user_attr             LDAP user attribute name
+                 * @param user_classes          The objectclasses for users.
+                 * @param verify                Verify the server's SSL certificate
+                 * @return Result
+                 */
+
+                public Result update(String acr_values, String audiences, Boolean autocreate, String base_dn,
+                        String bind_dn, String capath, Boolean case_sensitive, String cert, String certkey,
+                        Boolean check_connection, String client_id, String client_key, String comment, Boolean default_,
+                        String delete, String digest, String domain, String filter, String group_classes,
+                        String group_dn, String group_filter, String group_name_attr, Boolean groups_autocreate,
+                        String groups_claim, Boolean groups_overwrite, String issuer_url, String mode, String password,
+                        Integer port, String prompt, Boolean query_userinfo, String scopes, Boolean secure,
+                        String server1, String server2, String sslversion, String sync_defaults_options,
+                        String sync_attributes, String tfa, String user_attr, String user_classes, Boolean verify) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("acr-values", acr_values);
+                    parameters.put("audiences", audiences);
+                    parameters.put("autocreate", autocreate);
+                    parameters.put("base_dn", base_dn);
+                    parameters.put("bind_dn", bind_dn);
+                    parameters.put("capath", capath);
+                    parameters.put("case-sensitive", case_sensitive);
+                    parameters.put("cert", cert);
+                    parameters.put("certkey", certkey);
+                    parameters.put("check-connection", check_connection);
+                    parameters.put("client-id", client_id);
+                    parameters.put("client-key", client_key);
+                    parameters.put("comment", comment);
+                    parameters.put("default", default_);
+                    parameters.put("delete", delete);
+                    parameters.put("digest", digest);
+                    parameters.put("domain", domain);
+                    parameters.put("filter", filter);
+                    parameters.put("group_classes", group_classes);
+                    parameters.put("group_dn", group_dn);
+                    parameters.put("group_filter", group_filter);
+                    parameters.put("group_name_attr", group_name_attr);
+                    parameters.put("groups-autocreate", groups_autocreate);
+                    parameters.put("groups-claim", groups_claim);
+                    parameters.put("groups-overwrite", groups_overwrite);
+                    parameters.put("issuer-url", issuer_url);
+                    parameters.put("mode", mode);
+                    parameters.put("password", password);
+                    parameters.put("port", port);
+                    parameters.put("prompt", prompt);
+                    parameters.put("query-userinfo", query_userinfo);
+                    parameters.put("scopes", scopes);
+                    parameters.put("secure", secure);
+                    parameters.put("server1", server1);
+                    parameters.put("server2", server2);
+                    parameters.put("sslversion", sslversion);
+                    parameters.put("sync-defaults-options", sync_defaults_options);
+                    parameters.put("sync_attributes", sync_attributes);
+                    parameters.put("tfa", tfa);
+                    parameters.put("user_attr", user_attr);
+                    parameters.put("user_classes", user_classes);
+                    parameters.put("verify", verify);
+                    return client.set("/access/domains/" + this.realm + "", parameters);
+                }
+
+                /**
+                 * Update authentication server settings.
+                 * 
+                 * @return Result
+                 */
+
+                public Result update() {
+                    return client.set("/access/domains/" + this.realm + "", null);
+                }
+
+            }
+
+            /**
+             * Authentication domain index.
+             * 
+             * @return Result
+             */
+
+            public Result index() {
+                return client.get("/access/domains", null);
+            }
+
+            /**
+             * Add an authentication server.
+             * 
+             * @param realm                 Authentication domain ID
+             * @param type                  Realm type.
+             *                              Enum: ad,ldap,openid,pam,pve
+             * @param acr_values            Specifies the Authentication Context Class
+             *                              Reference values that theAuthorization Server is
+             *                              being requested to use for the Auth Request.
+             * @param audiences             A list of audiences that the OpenID Issuer may
+             *                              include that are accepted in addition to
+             *                              'client-id'.
+             * @param autocreate            Automatically create users if they do not exist.
+             * @param base_dn               LDAP base domain name
+             * @param bind_dn               LDAP bind domain name
+             * @param capath                Path to the CA certificate store
+             * @param case_sensitive        username is case-sensitive
+             * @param cert                  Path to the client certificate
+             * @param certkey               Path to the client certificate key
+             * @param check_connection      Check bind connection to the server.
+             * @param client_id             OpenID Client ID
+             * @param client_key            OpenID Client Key
+             * @param comment               Description.
+             * @param default_              Use this as default realm
+             * @param domain                AD domain name
+             * @param filter                LDAP filter for user sync.
+             * @param group_classes         The objectclasses for groups.
+             * @param group_dn              LDAP base domain name for group sync. If not
+             *                              set, the base_dn will be used.
+             * @param group_filter          LDAP filter for group sync.
+             * @param group_name_attr       LDAP attribute representing a groups name. If
+             *                              not set or found, the first value of the DN will
+             *                              be used as name.
+             * @param groups_autocreate     Automatically create groups if they do not
+             *                              exist.
+             * @param groups_claim          OpenID claim used to retrieve groups with.
+             * @param groups_overwrite      All groups will be overwritten for the user on
+             *                              login.
+             * @param issuer_url            OpenID Issuer Url
+             * @param mode                  LDAP protocol mode.
+             *                              Enum: ldap,ldaps,ldap+starttls
+             * @param password              LDAP bind password. Will be stored in
+             *                              '/etc/pve/priv/realm/&lt;REALM&gt;.pw'.
+             * @param port                  Server port.
+             * @param prompt                Specifies whether the Authorization Server
+             *                              prompts the End-User for reauthentication and
+             *                              consent.
+             * @param query_userinfo        Enables querying the userinfo endpoint for
+             *                              claims values.
+             * @param scopes                Specifies the scopes (user details) that should
+             *                              be authorized and returned, for example 'email'
+             *                              or 'profile'.
+             * @param secure                Use secure LDAPS protocol. DEPRECATED: use
+             *                              'mode' instead.
+             * @param server1               Server IP address (or DNS name)
+             * @param server2               Fallback Server IP address (or DNS name)
+             * @param sslversion            LDAPS TLS/SSL version. It's not recommended to
+             *                              use version older than 1.2!
+             *                              Enum: tlsv1,tlsv1_1,tlsv1_2,tlsv1_3
+             * @param sync_defaults_options The default options for behavior of
+             *                              synchronizations.
+             * @param sync_attributes       Comma separated list of key=value pairs for
+             *                              specifying which LDAP attributes map to which
+             *                              PVE user field. For example, to map the LDAP
+             *                              attribute 'mail' to PVEs 'email', write
+             *                              'email=mail'. By default, each PVE user field is
+             *                              represented by an LDAP attribute of the same
+             *                              name.
+             * @param tfa                   Use Two-factor authentication.
+             * @param user_attr             LDAP user attribute name
+             * @param user_classes          The objectclasses for users.
+             * @param username_claim        OpenID claim used to generate the unique
+             *                              username.
+             * @param verify                Verify the server's SSL certificate
+             * @return Result
+             */
+
+            public Result create(String realm, String type, String acr_values, String audiences, Boolean autocreate,
+                    String base_dn, String bind_dn, String capath, Boolean case_sensitive, String cert, String certkey,
+                    Boolean check_connection, String client_id, String client_key, String comment, Boolean default_,
+                    String domain, String filter, String group_classes, String group_dn, String group_filter,
+                    String group_name_attr, Boolean groups_autocreate, String groups_claim, Boolean groups_overwrite,
+                    String issuer_url, String mode, String password, Integer port, String prompt,
+                    Boolean query_userinfo, String scopes, Boolean secure, String server1, String server2,
+                    String sslversion, String sync_defaults_options, String sync_attributes, String tfa,
+                    String user_attr, String user_classes, String username_claim, Boolean verify) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("realm", realm);
+                parameters.put("type", type);
+                parameters.put("acr-values", acr_values);
+                parameters.put("audiences", audiences);
+                parameters.put("autocreate", autocreate);
+                parameters.put("base_dn", base_dn);
+                parameters.put("bind_dn", bind_dn);
+                parameters.put("capath", capath);
+                parameters.put("case-sensitive", case_sensitive);
+                parameters.put("cert", cert);
+                parameters.put("certkey", certkey);
+                parameters.put("check-connection", check_connection);
+                parameters.put("client-id", client_id);
+                parameters.put("client-key", client_key);
+                parameters.put("comment", comment);
+                parameters.put("default", default_);
+                parameters.put("domain", domain);
+                parameters.put("filter", filter);
+                parameters.put("group_classes", group_classes);
+                parameters.put("group_dn", group_dn);
+                parameters.put("group_filter", group_filter);
+                parameters.put("group_name_attr", group_name_attr);
+                parameters.put("groups-autocreate", groups_autocreate);
+                parameters.put("groups-claim", groups_claim);
+                parameters.put("groups-overwrite", groups_overwrite);
+                parameters.put("issuer-url", issuer_url);
+                parameters.put("mode", mode);
+                parameters.put("password", password);
+                parameters.put("port", port);
+                parameters.put("prompt", prompt);
+                parameters.put("query-userinfo", query_userinfo);
+                parameters.put("scopes", scopes);
+                parameters.put("secure", secure);
+                parameters.put("server1", server1);
+                parameters.put("server2", server2);
+                parameters.put("sslversion", sslversion);
+                parameters.put("sync-defaults-options", sync_defaults_options);
+                parameters.put("sync_attributes", sync_attributes);
+                parameters.put("tfa", tfa);
+                parameters.put("user_attr", user_attr);
+                parameters.put("user_classes", user_classes);
+                parameters.put("username-claim", username_claim);
+                parameters.put("verify", verify);
+                return client.create("/access/domains", parameters);
+            }
+
+            /**
+             * Add an authentication server.
+             * 
+             * @param realm Authentication domain ID
+             * @param type  Realm type.
+             *              Enum: ad,ldap,openid,pam,pve
+             * @return Result
+             */
+
+            public Result create(String realm, String type) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("realm", realm);
+                parameters.put("type", type);
+                return client.create("/access/domains", parameters);
+            }
+
+        }
+
+        public class PVEOpenid {
+            private final PveClient client;
+
+            protected PVEOpenid(PveClient client) {
+                this.client = client;
+
+            }
+
+            private PVEAuthUrl authUrl;
+
+            public PVEAuthUrl getAuthUrl() {
+                return authUrl == null ? (authUrl = new PVEAuthUrl(client)) : authUrl;
+            }
+
+            private PVELogin login;
+
+            public PVELogin getLogin() {
+                return login == null ? (login = new PVELogin(client)) : login;
+            }
+
+            public class PVEAuthUrl {
+                private final PveClient client;
+
+                protected PVEAuthUrl(PveClient client) {
+                    this.client = client;
+
+                }
+
+                /**
+                 * Get the OpenId Authorization Url for the specified realm.
+                 * 
+                 * @param realm        Authentication domain ID
+                 * @param redirect_url Redirection Url. The client should set this to the used
+                 *                     server url (location.origin).
+                 * @return Result
+                 */
+
+                public Result authUrl(String realm, String redirect_url) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("realm", realm);
+                    parameters.put("redirect-url", redirect_url);
+                    return client.create("/access/openid/auth-url", parameters);
+                }
+
+            }
+
+            public class PVELogin {
+                private final PveClient client;
+
+                protected PVELogin(PveClient client) {
+                    this.client = client;
+
+                }
+
+                /**
+                 * Verify OpenID authorization code and create a ticket.
+                 * 
+                 * @param code         OpenId authorization code.
+                 * @param redirect_url Redirection Url. The client should set this to the used
+                 *                     server url (location.origin).
+                 * @param state        OpenId state.
+                 * @return Result
+                 */
+
+                public Result login(String code, String redirect_url, String state) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("code", code);
+                    parameters.put("redirect-url", redirect_url);
+                    parameters.put("state", state);
+                    return client.create("/access/openid/login", parameters);
+                }
+
+            }
+
+            /**
+             * Directory index.
+             * 
+             * @return Result
+             */
+
+            public Result index() {
+                return client.get("/access/openid", null);
+            }
+
+        }
+
+        public class PVETfa {
+            private final PveClient client;
+
+            protected PVETfa(PveClient client) {
+                this.client = client;
+
+            }
+
+            public PVEUseridItem get(Object userid) {
+                return new PVEUseridItem(client, userid);
+            }
+
+            public class PVEUseridItem {
+                private final PveClient client;
+                private final Object userid;
+
+                protected PVEUseridItem(PveClient client, Object userid) {
+                    this.client = client;
+                    this.userid = userid;
+                }
+
+                public PVEIdItem get(Object id) {
+                    return new PVEIdItem(client, this.userid, id);
+                }
+
+                public class PVEIdItem {
+                    private final PveClient client;
+                    private final Object userid;
+                    private final Object id;
+
+                    protected PVEIdItem(PveClient client, Object userid, Object id) {
+                        this.client = client;
+                        this.userid = userid;
+                        this.id = id;
+                    }
+
+                    /**
+                     * Delete a TFA entry by ID.
+                     * 
+                     * @param password The current password of the user performing the change.
+                     * @return Result
+                     */
+
+                    public Result deleteTfa(String password) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("password", password);
+                        return client.delete("/access/tfa/" + this.userid + "/" + this.id + "", parameters);
+                    }
+
+                    /**
+                     * Delete a TFA entry by ID.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result deleteTfa() {
+                        return client.delete("/access/tfa/" + this.userid + "/" + this.id + "", null);
+                    }
+
+                    /**
+                     * Fetch a requested TFA entry if present.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result getTfaEntry() {
+                        return client.get("/access/tfa/" + this.userid + "/" + this.id + "", null);
+                    }
+
+                    /**
+                     * Add a TFA entry for a user.
+                     * 
+                     * @param description A description to distinguish multiple entries from one
+                     *                    another
+                     * @param enable      Whether the entry should be enabled for login.
+                     * @param password    The current password of the user performing the change.
+                     * @return Result
+                     */
+
+                    public Result updateTfaEntry(String description, Boolean enable, String password) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("description", description);
+                        parameters.put("enable", enable);
+                        parameters.put("password", password);
+                        return client.set("/access/tfa/" + this.userid + "/" + this.id + "", parameters);
+                    }
+
+                    /**
+                     * Add a TFA entry for a user.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result updateTfaEntry() {
+                        return client.set("/access/tfa/" + this.userid + "/" + this.id + "", null);
+                    }
+
+                }
+
+                /**
+                 * List TFA configurations of users.
+                 * 
+                 * @return Result
+                 */
+
+                public Result listUserTfa() {
+                    return client.get("/access/tfa/" + this.userid + "", null);
+                }
+
+                /**
+                 * Add a TFA entry for a user.
+                 * 
+                 * @param type        TFA Entry Type.
+                 *                    Enum: totp,u2f,webauthn,recovery,yubico
+                 * @param challenge   When responding to a u2f challenge: the original challenge
+                 *                    string
+                 * @param description A description to distinguish multiple entries from one
+                 *                    another
+                 * @param password    The current password of the user performing the change.
+                 * @param totp        A totp URI.
+                 * @param value       The current value for the provided totp URI, or a
+                 *                    Webauthn/U2F challenge response
+                 * @return Result
+                 */
+
+                public Result addTfaEntry(String type, String challenge, String description, String password,
+                        String totp, String value) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("type", type);
+                    parameters.put("challenge", challenge);
+                    parameters.put("description", description);
+                    parameters.put("password", password);
+                    parameters.put("totp", totp);
+                    parameters.put("value", value);
+                    return client.create("/access/tfa/" + this.userid + "", parameters);
+                }
+
+                /**
+                 * Add a TFA entry for a user.
+                 * 
+                 * @param type TFA Entry Type.
+                 *             Enum: totp,u2f,webauthn,recovery,yubico
+                 * @return Result
+                 */
+
+                public Result addTfaEntry(String type) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("type", type);
+                    return client.create("/access/tfa/" + this.userid + "", parameters);
+                }
+
+            }
+
+            /**
+             * List TFA configurations of users.
+             * 
+             * @return Result
+             */
+
+            public Result listTfa() {
+                return client.get("/access/tfa", null);
+            }
+
+        }
+
+        public class PVETicket {
+            private final PveClient client;
+
+            protected PVETicket(PveClient client) {
+                this.client = client;
+
+            }
+
+            /**
+             * Dummy. Useful for formatters which want to provide a login page.
+             * 
+             * @return Result
+             */
+
+            public Result getTicket() {
+                return client.get("/access/ticket", null);
+            }
+
+            /**
+             * Create or verify authentication ticket.
+             * 
+             * @param password      The secret password. This can also be a valid ticket.
+             * @param username      User name
+             * @param new_format    This parameter is now ignored and assumed to be 1.
+             * @param otp           One-time password for Two-factor authentication.
+             * @param path          Verify ticket, and check if user have access 'privs' on
+             *                      'path'
+             * @param privs         Verify ticket, and check if user have access 'privs' on
+             *                      'path'
+             * @param realm         You can optionally pass the realm using this parameter.
+             *                      Normally the realm is simply added to the username
+             *                      &lt;username&gt;@&lt;realm&gt;.
+             * @param tfa_challenge The signed TFA challenge string the user wants to
+             *                      respond to.
+             * @return Result
+             */
+
+            public Result createTicket(String password, String username, Boolean new_format, String otp, String path,
+                    String privs, String realm, String tfa_challenge) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("password", password);
+                parameters.put("username", username);
+                parameters.put("new-format", new_format);
+                parameters.put("otp", otp);
+                parameters.put("path", path);
+                parameters.put("privs", privs);
+                parameters.put("realm", realm);
+                parameters.put("tfa-challenge", tfa_challenge);
+                return client.create("/access/ticket", parameters);
+            }
+
+            /**
+             * Create or verify authentication ticket.
+             * 
+             * @param password The secret password. This can also be a valid ticket.
+             * @param username User name
+             * @return Result
+             */
+
+            public Result createTicket(String password, String username) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("password", password);
+                parameters.put("username", username);
+                return client.create("/access/ticket", parameters);
+            }
+
+        }
+
+        public class PVEVncticket {
+            private final PveClient client;
+
+            protected PVEVncticket(PveClient client) {
+                this.client = client;
+
+            }
+
+            /**
+             * verify VNC authentication ticket.
+             * 
+             * @param authid    UserId or token
+             * @param path      Verify ticket, and check if user have access 'privs' on
+             *                  'path'
+             * @param privs     Verify ticket, and check if user have access 'privs' on
+             *                  'path'
+             * @param vncticket The VNC ticket.
+             * @param port      Verify that the ticket is valid for this port.
+             * @return Result
+             */
+
+            public Result verifyVncTicket(String authid, String path, String privs, String vncticket, Integer port) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("authid", authid);
+                parameters.put("path", path);
+                parameters.put("privs", privs);
+                parameters.put("vncticket", vncticket);
+                parameters.put("port", port);
+                return client.create("/access/vncticket", parameters);
+            }
+
+            /**
+             * verify VNC authentication ticket.
+             * 
+             * @param authid    UserId or token
+             * @param path      Verify ticket, and check if user have access 'privs' on
+             *                  'path'
+             * @param privs     Verify ticket, and check if user have access 'privs' on
+             *                  'path'
+             * @param vncticket The VNC ticket.
+             * @return Result
+             */
+
+            public Result verifyVncTicket(String authid, String path, String privs, String vncticket) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("authid", authid);
+                parameters.put("path", path);
+                parameters.put("privs", privs);
+                parameters.put("vncticket", vncticket);
+                return client.create("/access/vncticket", parameters);
+            }
+
+        }
+
+        public class PVEPassword {
+            private final PveClient client;
+
+            protected PVEPassword(PveClient client) {
+                this.client = client;
+
+            }
+
+            /**
+             * Change user password.
+             * 
+             * @param password              The new password.
+             * @param userid                Full User ID, in the `name@realm` format.
+             * @param confirmation_password The current password of the user performing the
+             *                              change.
+             * @return Result
+             */
+
+            public Result changePassword(String password, String userid, String confirmation_password) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("password", password);
+                parameters.put("userid", userid);
+                parameters.put("confirmation-password", confirmation_password);
+                return client.set("/access/password", parameters);
+            }
+
+            /**
+             * Change user password.
+             * 
+             * @param password The new password.
+             * @param userid   Full User ID, in the `name@realm` format.
+             * @return Result
+             */
+
+            public Result changePassword(String password, String userid) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("password", password);
+                parameters.put("userid", userid);
+                return client.set("/access/password", parameters);
+            }
+
+        }
+
+        public class PVEPermissions {
+            private final PveClient client;
+
+            protected PVEPermissions(PveClient client) {
+                this.client = client;
+
+            }
+
+            /**
+             * Retrieve effective permissions of given user/token.
+             * 
+             * @param path   Only dump this specific path, not the whole tree.
+             * @param userid User ID or full API token ID
+             * @return Result
+             */
+
+            public Result permissions(String path, String userid) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("path", path);
+                parameters.put("userid", userid);
+                return client.get("/access/permissions", parameters);
+            }
+
+            /**
+             * Retrieve effective permissions of given user/token.
+             * 
+             * @return Result
+             */
+
+            public Result permissions() {
+                return client.get("/access/permissions", null);
+            }
+
+        }
+
+        /**
+         * Directory index.
+         * 
+         * @return Result
+         */
+
+        public Result index() {
+            return client.get("/access", null);
+        }
+
     }
 
     public class PVECluster {
@@ -140,6 +1736,18 @@ public class PveClient extends PveClientBase {
 
         public PVECeph getCeph() {
             return ceph == null ? (ceph = new PVECeph(client)) : ceph;
+        }
+
+        private PVEMultipath multipath;
+
+        public PVEMultipath getMultipath() {
+            return multipath == null ? (multipath = new PVEMultipath(client)) : multipath;
+        }
+
+        private PVESan san;
+
+        public PVESan getSan() {
+            return san == null ? (san = new PVESan(client)) : san;
         }
 
         private PVEJobs jobs;
@@ -261,27 +1869,30 @@ public class PveClient extends PveClientBase {
                 /**
                  * Update replication job configuration.
                  * 
-                 * @param comment    Description.
-                 * @param delete     A list of settings you want to delete.
-                 * @param digest     Prevent changes if current configuration file has a
-                 *                   different digest. This can be used to prevent concurrent
-                 *                   modifications.
-                 * @param disable    Flag to disable/deactivate the entry.
-                 * @param rate       Rate limit in mbps (megabytes per second) as floating point
-                 *                   number.
-                 * @param remove_job Mark the replication job for removal. The job will remove
-                 *                   all local replication snapshots. When set to 'full', it
-                 *                   also tries to remove replicated volumes on the target. The
-                 *                   job then removes itself from the configuration file.
-                 *                   Enum: local,full
-                 * @param schedule   Storage replication schedule. The format is a subset of
-                 *                   `systemd` calendar events.
-                 * @param source     For internal use, to detect if the guest was stolen.
+                 * @param comment        Description.
+                 * @param delete         A list of settings you want to delete.
+                 * @param digest         Prevent changes if current configuration file has a
+                 *                       different digest. This can be used to prevent
+                 *                       concurrent modifications.
+                 * @param disable        Flag to disable/deactivate the entry.
+                 * @param rate           Rate limit in mbps (megabytes per second) as floating
+                 *                       point number.
+                 * @param remove_job     Mark the replication job for removal. The job will
+                 *                       remove all local replication snapshots. When set to
+                 *                       'full', it also tries to remove replicated volumes on
+                 *                       the target. The job then removes itself from the
+                 *                       configuration file.
+                 *                       Enum: local,full
+                 * @param schedule       Storage replication schedule. The format is a subset of
+                 *                       `systemd` calendar events.
+                 * @param skip_freeze_fs Whether to skip freezing and thawing the guest's
+                 *                       filesystems for consistency during replication.
+                 * @param source         For internal use, to detect if the guest was stolen.
                  * @return Result
                  */
 
                 public Result update(String comment, String delete, String digest, Boolean disable, Float rate,
-                        String remove_job, String schedule, String source) {
+                        String remove_job, String schedule, Boolean skip_freeze_fs, String source) {
                     Map<String, Object> parameters = new HashMap<>();
                     parameters.put("comment", comment);
                     parameters.put("delete", delete);
@@ -290,6 +1901,7 @@ public class PveClient extends PveClientBase {
                     parameters.put("rate", rate);
                     parameters.put("remove_job", remove_job);
                     parameters.put("schedule", schedule);
+                    parameters.put("skip-freeze-fs", skip_freeze_fs);
                     parameters.put("source", source);
                     return client.set("/cluster/replication/" + this.id + "", parameters);
                 }
@@ -319,29 +1931,32 @@ public class PveClient extends PveClientBase {
             /**
              * Create a new replication job
              * 
-             * @param id         Replication Job ID. The ID is composed of a Guest ID and a
-             *                   job number, separated by a hyphen, i.e.
-             *                   '&lt;GUEST&gt;-&lt;JOBNUM&gt;'.
-             * @param target     Target node.
-             * @param type       Section type.
-             *                   Enum: local
-             * @param comment    Description.
-             * @param disable    Flag to disable/deactivate the entry.
-             * @param rate       Rate limit in mbps (megabytes per second) as floating point
-             *                   number.
-             * @param remove_job Mark the replication job for removal. The job will remove
-             *                   all local replication snapshots. When set to 'full', it
-             *                   also tries to remove replicated volumes on the target. The
-             *                   job then removes itself from the configuration file.
-             *                   Enum: local,full
-             * @param schedule   Storage replication schedule. The format is a subset of
-             *                   `systemd` calendar events.
-             * @param source     For internal use, to detect if the guest was stolen.
+             * @param id             Replication Job ID. The ID is composed of a Guest ID
+             *                       and a job number, separated by a hyphen, i.e.
+             *                       '&lt;GUEST&gt;-&lt;JOBNUM&gt;'.
+             * @param target         Target node.
+             * @param type           Section type.
+             *                       Enum: local
+             * @param comment        Description.
+             * @param disable        Flag to disable/deactivate the entry.
+             * @param rate           Rate limit in mbps (megabytes per second) as floating
+             *                       point number.
+             * @param remove_job     Mark the replication job for removal. The job will
+             *                       remove all local replication snapshots. When set to
+             *                       'full', it also tries to remove replicated volumes on
+             *                       the target. The job then removes itself from the
+             *                       configuration file.
+             *                       Enum: local,full
+             * @param schedule       Storage replication schedule. The format is a subset of
+             *                       `systemd` calendar events.
+             * @param skip_freeze_fs Whether to skip freezing and thawing the guest's
+             *                       filesystems for consistency during replication.
+             * @param source         For internal use, to detect if the guest was stolen.
              * @return Result
              */
 
             public Result create(String id, String target, String type, String comment, Boolean disable, Float rate,
-                    String remove_job, String schedule, String source) {
+                    String remove_job, String schedule, Boolean skip_freeze_fs, String source) {
                 Map<String, Object> parameters = new HashMap<>();
                 parameters.put("id", id);
                 parameters.put("target", target);
@@ -351,6 +1966,7 @@ public class PveClient extends PveClientBase {
                 parameters.put("rate", rate);
                 parameters.put("remove_job", remove_job);
                 parameters.put("schedule", schedule);
+                parameters.put("skip-freeze-fs", skip_freeze_fs);
                 parameters.put("source", source);
                 return client.create("/cluster/replication", parameters);
             }
@@ -1512,6 +3128,21 @@ public class PveClient extends PveClientBase {
                     /**
                      * Return a specific matcher
                      * 
+                     * @param migrate_to_expression Automatically translate existing 'match-*',
+                     *                              'invert-match' and 'mode' to an equivalent
+                     *                              matching 'expression'.
+                     * @return Result
+                     */
+
+                    public Result getMatcher(Boolean migrate_to_expression) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("migrate-to-expression", migrate_to_expression);
+                        return client.get("/cluster/notifications/matchers/" + this.name + "", parameters);
+                    }
+
+                    /**
+                     * Return a specific matcher
+                     * 
                      * @return Result
                      */
 
@@ -1528,6 +3159,11 @@ public class PveClient extends PveClientBase {
                      *                       different digest. This can be used to prevent
                      *                       concurrent modifications.
                      * @param disable        Disable this matcher
+                     * @param expression     Match expression as inline JSON. This option is
+                     *                       mutually exclusive with the following options:
+                     *                       match-field, match-calendar, match-severity,
+                     *                       invert-match and mode. All of these can be represented
+                     *                       as (sub)-expressions of this expression
                      * @param invert_match   Invert match of the whole matcher
                      * @param match_calendar Match notification timestamp
                      * @param match_field    Metadata fields to match (regex or exact match). Must
@@ -1542,13 +3178,14 @@ public class PveClient extends PveClientBase {
                      */
 
                     public Result updateMatcher(String comment, List<Object> delete, String digest, Boolean disable,
-                            Boolean invert_match, List<Object> match_calendar, List<Object> match_field,
-                            List<Object> match_severity, String mode, List<Object> target) {
+                            String expression, Boolean invert_match, List<Object> match_calendar,
+                            List<Object> match_field, List<Object> match_severity, String mode, List<Object> target) {
                         Map<String, Object> parameters = new HashMap<>();
                         parameters.put("comment", comment);
                         parameters.put("delete", delete);
                         parameters.put("digest", digest);
                         parameters.put("disable", disable);
+                        parameters.put("expression", expression);
                         parameters.put("invert-match", invert_match);
                         parameters.put("match-calendar", match_calendar);
                         parameters.put("match-field", match_field);
@@ -1586,6 +3223,11 @@ public class PveClient extends PveClientBase {
                  * @param name           Name of the matcher.
                  * @param comment        Comment
                  * @param disable        Disable this matcher
+                 * @param expression     Match expression as inline JSON. This option is
+                 *                       mutually exclusive with the following options:
+                 *                       match-field, match-calendar, match-severity,
+                 *                       invert-match and mode. All of these can be represented
+                 *                       as (sub)-expressions of this expression
                  * @param invert_match   Invert match of the whole matcher
                  * @param match_calendar Match notification timestamp
                  * @param match_field    Metadata fields to match (regex or exact match). Must
@@ -1599,13 +3241,14 @@ public class PveClient extends PveClientBase {
                  * @return Result
                  */
 
-                public Result createMatcher(String name, String comment, Boolean disable, Boolean invert_match,
-                        List<Object> match_calendar, List<Object> match_field, List<Object> match_severity, String mode,
-                        List<Object> target) {
+                public Result createMatcher(String name, String comment, Boolean disable, String expression,
+                        Boolean invert_match, List<Object> match_calendar, List<Object> match_field,
+                        List<Object> match_severity, String mode, List<Object> target) {
                     Map<String, Object> parameters = new HashMap<>();
                     parameters.put("name", name);
                     parameters.put("comment", comment);
                     parameters.put("disable", disable);
+                    parameters.put("expression", expression);
                     parameters.put("invert-match", invert_match);
                     parameters.put("match-calendar", match_calendar);
                     parameters.put("match-field", match_field);
@@ -1784,7 +3427,7 @@ public class PveClient extends PveClientBase {
                      *                        model definitions, default models will always report
                      *                        themselves to the guest OS.
                      *                        Enum:
-                     *                        486,a64fx,athlon,Broadwell,Broadwell-IBRS,Broadwell-noTSX,Broadwell-noTSX-IBRS,Cascadelake-Server,Cascadelake-Server-noTSX,Cascadelake-Server-v2,Cascadelake-Server-v4,Cascadelake-Server-v5,ClearwaterForest,ClearwaterForest-v2,ClearwaterForest-v3,Conroe,Cooperlake,Cooperlake-v2,core2duo,coreduo,cortex-a35,cortex-a53,cortex-a55,cortex-a57,cortex-a710,cortex-a72,cortex-a76,cortex-a78ae,DiamondRapids,EPYC,EPYC-Genoa,EPYC-Genoa-v2,EPYC-IBPB,EPYC-Milan,EPYC-Milan-v2,EPYC-Milan-v3,EPYC-Rome,EPYC-Rome-v2,EPYC-Rome-v3,EPYC-Rome-v4,EPYC-Rome-v5,EPYC-Turin,EPYC-v3,EPYC-v4,EPYC-v5,GraniteRapids,GraniteRapids-v2,GraniteRapids-v3,GraniteRapids-v4,GraniteRapids-v5,Haswell,Haswell-IBRS,Haswell-noTSX,Haswell-noTSX-IBRS,host,Icelake-Client,Icelake-Client-noTSX,Icelake-Server,Icelake-Server-noTSX,Icelake-Server-v3,Icelake-Server-v4,Icelake-Server-v5,Icelake-Server-v6,Icelake-Server-v7,IvyBridge,IvyBridge-IBRS,KnightsMill,kvm32,kvm64,max,Nehalem,Nehalem-IBRS,neoverse-n1,neoverse-n2,neoverse-v1,Opteron_G1,Opteron_G2,Opteron_G3,Opteron_G4,Opteron_G5,Penryn,pentium,pentium2,pentium3,phenom,qemu32,qemu64,SandyBridge,SandyBridge-IBRS,SapphireRapids,SapphireRapids-v2,SapphireRapids-v3,SapphireRapids-v4,SapphireRapids-v5,SapphireRapids-v6,SierraForest,SierraForest-v2,SierraForest-v3,SierraForest-v4,SierraForest-v5,Skylake-Client,Skylake-Client-IBRS,Skylake-Client-noTSX-IBRS,Skylake-Client-v4,Skylake-Server,Skylake-Server-IBRS,Skylake-Server-noTSX-IBRS,Skylake-Server-v4,Skylake-Server-v5,Westmere,Westmere-IBRS
+                     *                        486,a64fx,athlon,Broadwell,Broadwell-IBRS,Broadwell-noTSX,Broadwell-noTSX-IBRS,Cascadelake-Server,Cascadelake-Server-noTSX,Cascadelake-Server-v2,Cascadelake-Server-v4,Cascadelake-Server-v5,Cascadelake-Server-v6,Cascadelake-Server-v7,ClearwaterForest,ClearwaterForest-v2,ClearwaterForest-v3,ClearwaterForest-v4,Conroe,Cooperlake,Cooperlake-v2,core2duo,coreduo,cortex-a35,cortex-a53,cortex-a55,cortex-a57,cortex-a710,cortex-a72,cortex-a76,cortex-a78ae,DiamondRapids,DiamondRapids-v2,EPYC,EPYC-Genoa,EPYC-Genoa-v2,EPYC-Genoa-v3,EPYC-IBPB,EPYC-Milan,EPYC-Milan-v2,EPYC-Milan-v3,EPYC-Milan-v4,EPYC-Rome,EPYC-Rome-v2,EPYC-Rome-v3,EPYC-Rome-v4,EPYC-Rome-v5,EPYC-Turin,EPYC-Turin-v2,EPYC-v3,EPYC-v4,EPYC-v5,GraniteRapids,GraniteRapids-v2,GraniteRapids-v3,GraniteRapids-v4,GraniteRapids-v5,GraniteRapids-v6,GraniteRapids-v7,Haswell,Haswell-IBRS,Haswell-noTSX,Haswell-noTSX-IBRS,host,Icelake-Client,Icelake-Client-noTSX,Icelake-Server,Icelake-Server-noTSX,Icelake-Server-v3,Icelake-Server-v4,Icelake-Server-v5,Icelake-Server-v6,Icelake-Server-v7,Icelake-Server-v8,Icelake-Server-v9,IvyBridge,IvyBridge-IBRS,KnightsMill,kvm32,kvm64,max,Nehalem,Nehalem-IBRS,neoverse-n1,neoverse-n2,neoverse-v1,Opteron_G1,Opteron_G2,Opteron_G3,Opteron_G4,Opteron_G5,Penryn,pentium,pentium2,pentium3,phenom,qemu32,qemu64,SandyBridge,SandyBridge-IBRS,SapphireRapids,SapphireRapids-v2,SapphireRapids-v3,SapphireRapids-v4,SapphireRapids-v5,SapphireRapids-v6,SapphireRapids-v7,SapphireRapids-v8,SierraForest,SierraForest-v2,SierraForest-v3,SierraForest-v4,SierraForest-v5,SierraForest-v6,Skylake-Client,Skylake-Client-IBRS,Skylake-Client-noTSX-IBRS,Skylake-Client-v4,Skylake-Server,Skylake-Server-IBRS,Skylake-Server-noTSX-IBRS,Skylake-Server-v4,Skylake-Server-v5,Skylake-Server-v6,Westmere,Westmere-IBRS
                      * @return Result
                      */
 
@@ -1835,7 +3478,7 @@ public class PveClient extends PveClientBase {
                  *                        model definitions, default models will always report
                  *                        themselves to the guest OS.
                  *                        Enum:
-                 *                        486,a64fx,athlon,Broadwell,Broadwell-IBRS,Broadwell-noTSX,Broadwell-noTSX-IBRS,Cascadelake-Server,Cascadelake-Server-noTSX,Cascadelake-Server-v2,Cascadelake-Server-v4,Cascadelake-Server-v5,ClearwaterForest,ClearwaterForest-v2,ClearwaterForest-v3,Conroe,Cooperlake,Cooperlake-v2,core2duo,coreduo,cortex-a35,cortex-a53,cortex-a55,cortex-a57,cortex-a710,cortex-a72,cortex-a76,cortex-a78ae,DiamondRapids,EPYC,EPYC-Genoa,EPYC-Genoa-v2,EPYC-IBPB,EPYC-Milan,EPYC-Milan-v2,EPYC-Milan-v3,EPYC-Rome,EPYC-Rome-v2,EPYC-Rome-v3,EPYC-Rome-v4,EPYC-Rome-v5,EPYC-Turin,EPYC-v3,EPYC-v4,EPYC-v5,GraniteRapids,GraniteRapids-v2,GraniteRapids-v3,GraniteRapids-v4,GraniteRapids-v5,Haswell,Haswell-IBRS,Haswell-noTSX,Haswell-noTSX-IBRS,host,Icelake-Client,Icelake-Client-noTSX,Icelake-Server,Icelake-Server-noTSX,Icelake-Server-v3,Icelake-Server-v4,Icelake-Server-v5,Icelake-Server-v6,Icelake-Server-v7,IvyBridge,IvyBridge-IBRS,KnightsMill,kvm32,kvm64,max,Nehalem,Nehalem-IBRS,neoverse-n1,neoverse-n2,neoverse-v1,Opteron_G1,Opteron_G2,Opteron_G3,Opteron_G4,Opteron_G5,Penryn,pentium,pentium2,pentium3,phenom,qemu32,qemu64,SandyBridge,SandyBridge-IBRS,SapphireRapids,SapphireRapids-v2,SapphireRapids-v3,SapphireRapids-v4,SapphireRapids-v5,SapphireRapids-v6,SierraForest,SierraForest-v2,SierraForest-v3,SierraForest-v4,SierraForest-v5,Skylake-Client,Skylake-Client-IBRS,Skylake-Client-noTSX-IBRS,Skylake-Client-v4,Skylake-Server,Skylake-Server-IBRS,Skylake-Server-noTSX-IBRS,Skylake-Server-v4,Skylake-Server-v5,Westmere,Westmere-IBRS
+                 *                        486,a64fx,athlon,Broadwell,Broadwell-IBRS,Broadwell-noTSX,Broadwell-noTSX-IBRS,Cascadelake-Server,Cascadelake-Server-noTSX,Cascadelake-Server-v2,Cascadelake-Server-v4,Cascadelake-Server-v5,Cascadelake-Server-v6,Cascadelake-Server-v7,ClearwaterForest,ClearwaterForest-v2,ClearwaterForest-v3,ClearwaterForest-v4,Conroe,Cooperlake,Cooperlake-v2,core2duo,coreduo,cortex-a35,cortex-a53,cortex-a55,cortex-a57,cortex-a710,cortex-a72,cortex-a76,cortex-a78ae,DiamondRapids,DiamondRapids-v2,EPYC,EPYC-Genoa,EPYC-Genoa-v2,EPYC-Genoa-v3,EPYC-IBPB,EPYC-Milan,EPYC-Milan-v2,EPYC-Milan-v3,EPYC-Milan-v4,EPYC-Rome,EPYC-Rome-v2,EPYC-Rome-v3,EPYC-Rome-v4,EPYC-Rome-v5,EPYC-Turin,EPYC-Turin-v2,EPYC-v3,EPYC-v4,EPYC-v5,GraniteRapids,GraniteRapids-v2,GraniteRapids-v3,GraniteRapids-v4,GraniteRapids-v5,GraniteRapids-v6,GraniteRapids-v7,Haswell,Haswell-IBRS,Haswell-noTSX,Haswell-noTSX-IBRS,host,Icelake-Client,Icelake-Client-noTSX,Icelake-Server,Icelake-Server-noTSX,Icelake-Server-v3,Icelake-Server-v4,Icelake-Server-v5,Icelake-Server-v6,Icelake-Server-v7,Icelake-Server-v8,Icelake-Server-v9,IvyBridge,IvyBridge-IBRS,KnightsMill,kvm32,kvm64,max,Nehalem,Nehalem-IBRS,neoverse-n1,neoverse-n2,neoverse-v1,Opteron_G1,Opteron_G2,Opteron_G3,Opteron_G4,Opteron_G5,Penryn,pentium,pentium2,pentium3,phenom,qemu32,qemu64,SandyBridge,SandyBridge-IBRS,SapphireRapids,SapphireRapids-v2,SapphireRapids-v3,SapphireRapids-v4,SapphireRapids-v5,SapphireRapids-v6,SapphireRapids-v7,SapphireRapids-v8,SierraForest,SierraForest-v2,SierraForest-v3,SierraForest-v4,SierraForest-v5,SierraForest-v6,Skylake-Client,Skylake-Client-IBRS,Skylake-Client-noTSX-IBRS,Skylake-Client-v4,Skylake-Server,Skylake-Server-IBRS,Skylake-Server-noTSX-IBRS,Skylake-Server-v4,Skylake-Server-v5,Skylake-Server-v6,Westmere,Westmere-IBRS
                  * @param flags           List of additional CPU flags separated by ';'. Use
                  *                        '+FLAG' to enable, '-FLAG' to disable a flag. There is
                  *                        a special 'nested-virt' shorthand which controls
@@ -1892,7 +3535,7 @@ public class PveClient extends PveClientBase {
                  *                       model definitions, default models will always report
                  *                       themselves to the guest OS.
                  *                       Enum:
-                 *                       486,a64fx,athlon,Broadwell,Broadwell-IBRS,Broadwell-noTSX,Broadwell-noTSX-IBRS,Cascadelake-Server,Cascadelake-Server-noTSX,Cascadelake-Server-v2,Cascadelake-Server-v4,Cascadelake-Server-v5,ClearwaterForest,ClearwaterForest-v2,ClearwaterForest-v3,Conroe,Cooperlake,Cooperlake-v2,core2duo,coreduo,cortex-a35,cortex-a53,cortex-a55,cortex-a57,cortex-a710,cortex-a72,cortex-a76,cortex-a78ae,DiamondRapids,EPYC,EPYC-Genoa,EPYC-Genoa-v2,EPYC-IBPB,EPYC-Milan,EPYC-Milan-v2,EPYC-Milan-v3,EPYC-Rome,EPYC-Rome-v2,EPYC-Rome-v3,EPYC-Rome-v4,EPYC-Rome-v5,EPYC-Turin,EPYC-v3,EPYC-v4,EPYC-v5,GraniteRapids,GraniteRapids-v2,GraniteRapids-v3,GraniteRapids-v4,GraniteRapids-v5,Haswell,Haswell-IBRS,Haswell-noTSX,Haswell-noTSX-IBRS,host,Icelake-Client,Icelake-Client-noTSX,Icelake-Server,Icelake-Server-noTSX,Icelake-Server-v3,Icelake-Server-v4,Icelake-Server-v5,Icelake-Server-v6,Icelake-Server-v7,IvyBridge,IvyBridge-IBRS,KnightsMill,kvm32,kvm64,max,Nehalem,Nehalem-IBRS,neoverse-n1,neoverse-n2,neoverse-v1,Opteron_G1,Opteron_G2,Opteron_G3,Opteron_G4,Opteron_G5,Penryn,pentium,pentium2,pentium3,phenom,qemu32,qemu64,SandyBridge,SandyBridge-IBRS,SapphireRapids,SapphireRapids-v2,SapphireRapids-v3,SapphireRapids-v4,SapphireRapids-v5,SapphireRapids-v6,SierraForest,SierraForest-v2,SierraForest-v3,SierraForest-v4,SierraForest-v5,Skylake-Client,Skylake-Client-IBRS,Skylake-Client-noTSX-IBRS,Skylake-Client-v4,Skylake-Server,Skylake-Server-IBRS,Skylake-Server-noTSX-IBRS,Skylake-Server-v4,Skylake-Server-v5,Westmere,Westmere-IBRS
+                 *                       486,a64fx,athlon,Broadwell,Broadwell-IBRS,Broadwell-noTSX,Broadwell-noTSX-IBRS,Cascadelake-Server,Cascadelake-Server-noTSX,Cascadelake-Server-v2,Cascadelake-Server-v4,Cascadelake-Server-v5,Cascadelake-Server-v6,Cascadelake-Server-v7,ClearwaterForest,ClearwaterForest-v2,ClearwaterForest-v3,ClearwaterForest-v4,Conroe,Cooperlake,Cooperlake-v2,core2duo,coreduo,cortex-a35,cortex-a53,cortex-a55,cortex-a57,cortex-a710,cortex-a72,cortex-a76,cortex-a78ae,DiamondRapids,DiamondRapids-v2,EPYC,EPYC-Genoa,EPYC-Genoa-v2,EPYC-Genoa-v3,EPYC-IBPB,EPYC-Milan,EPYC-Milan-v2,EPYC-Milan-v3,EPYC-Milan-v4,EPYC-Rome,EPYC-Rome-v2,EPYC-Rome-v3,EPYC-Rome-v4,EPYC-Rome-v5,EPYC-Turin,EPYC-Turin-v2,EPYC-v3,EPYC-v4,EPYC-v5,GraniteRapids,GraniteRapids-v2,GraniteRapids-v3,GraniteRapids-v4,GraniteRapids-v5,GraniteRapids-v6,GraniteRapids-v7,Haswell,Haswell-IBRS,Haswell-noTSX,Haswell-noTSX-IBRS,host,Icelake-Client,Icelake-Client-noTSX,Icelake-Server,Icelake-Server-noTSX,Icelake-Server-v3,Icelake-Server-v4,Icelake-Server-v5,Icelake-Server-v6,Icelake-Server-v7,Icelake-Server-v8,Icelake-Server-v9,IvyBridge,IvyBridge-IBRS,KnightsMill,kvm32,kvm64,max,Nehalem,Nehalem-IBRS,neoverse-n1,neoverse-n2,neoverse-v1,Opteron_G1,Opteron_G2,Opteron_G3,Opteron_G4,Opteron_G5,Penryn,pentium,pentium2,pentium3,phenom,qemu32,qemu64,SandyBridge,SandyBridge-IBRS,SapphireRapids,SapphireRapids-v2,SapphireRapids-v3,SapphireRapids-v4,SapphireRapids-v5,SapphireRapids-v6,SapphireRapids-v7,SapphireRapids-v8,SierraForest,SierraForest-v2,SierraForest-v3,SierraForest-v4,SierraForest-v5,SierraForest-v6,Skylake-Client,Skylake-Client-IBRS,Skylake-Client-noTSX-IBRS,Skylake-Client-v4,Skylake-Server,Skylake-Server-IBRS,Skylake-Server-noTSX-IBRS,Skylake-Server-v4,Skylake-Server-v5,Skylake-Server-v6,Westmere,Westmere-IBRS
                  * @return Result
                  */
 
@@ -3123,14 +4766,11 @@ public class PveClient extends PveClientBase {
                     /**
                      * Update IP or Network alias.
                      * 
-                     * @param cidr Network/IP specification in CIDR format.
                      * @return Result
                      */
 
-                    public Result updateAlias(String cidr) {
-                        Map<String, Object> parameters = new HashMap<>();
-                        parameters.put("cidr", cidr);
-                        return client.set("/cluster/firewall/aliases/" + this.name + "", parameters);
+                    public Result updateAlias() {
+                        return client.set("/cluster/firewall/aliases/" + this.name + "", null);
                     }
 
                 }
@@ -3425,10 +5065,10 @@ public class PveClient extends PveClientBase {
                  *                                  backup(s). It can contain variables which
                  *                                  will be replaced by their values. Currently
                  *                                  supported are {{cluster}}, {{guestname}},
-                 *                                  {{node}}, and {{vmid}}, but more might be
-                 *                                  added in the future. Needs to be a single
-                 *                                  line, newline and backslash need to be
-                 *                                  escaped as '\n' and '\\' respectively.
+                 *                                  {{node}}, {{uid}}, and {{vmid}}, but more
+                 *                                  might be added in the future. Needs to be a
+                 *                                  single line, newline and backslash need to
+                 *                                  be escaped as '\n' and '\\' respectively.
                  * @param notification_mode         Determine which notification system to use.
                  *                                  If set to 'legacy-sendmail', vzdump will
                  *                                  consider the mailto/mailnotification
@@ -3440,8 +5080,10 @@ public class PveClient extends PveClientBase {
                  *                                  ignored. If set to 'auto' (default setting),
                  *                                  an email will be sent if mailto is set, and
                  *                                  the notification system will be used if not.
+                 *                                  If set to 'none', no notification will be
+                 *                                  sent.
                  *                                  Enum:
-                 *                                  auto,legacy-sendmail,notification-system
+                 *                                  auto,legacy-sendmail,notification-system,none
                  * @param pbs_change_detection_mode PBS mode used to detect file changes and
                  *                                  switch encoding format for container
                  *                                  backups.
@@ -3599,10 +5241,10 @@ public class PveClient extends PveClientBase {
              *                                  backup(s). It can contain variables which
              *                                  will be replaced by their values. Currently
              *                                  supported are {{cluster}}, {{guestname}},
-             *                                  {{node}}, and {{vmid}}, but more might be
-             *                                  added in the future. Needs to be a single
-             *                                  line, newline and backslash need to be
-             *                                  escaped as '\n' and '\\' respectively.
+             *                                  {{node}}, {{uid}}, and {{vmid}}, but more
+             *                                  might be added in the future. Needs to be a
+             *                                  single line, newline and backslash need to
+             *                                  be escaped as '\n' and '\\' respectively.
              * @param notification_mode         Determine which notification system to use.
              *                                  If set to 'legacy-sendmail', vzdump will
              *                                  consider the mailto/mailnotification
@@ -3614,8 +5256,10 @@ public class PveClient extends PveClientBase {
              *                                  ignored. If set to 'auto' (default setting),
              *                                  an email will be sent if mailto is set, and
              *                                  the notification system will be used if not.
+             *                                  If set to 'none', no notification will be
+             *                                  sent.
              *                                  Enum:
-             *                                  auto,legacy-sendmail,notification-system
+             *                                  auto,legacy-sendmail,notification-system,none
              * @param pbs_change_detection_mode PBS mode used to detect file changes and
              *                                  switch encoding format for container
              *                                  backups.
@@ -3841,12 +5485,43 @@ public class PveClient extends PveClientBase {
                         /**
                          * Request resource migration (online) to another node.
                          * 
-                         * @param node Target node.
+                         * @param resource_type        The resource type. Automatically determined from
+                         *                             the service ID.
+                         *                             Enum: ct,vm
+                         * @param node                 Target node.
+                         * @param skip_config_check    For intra-cluster migration. Skip checking if the
+                         *                             configuration can be parsed successfully by the
+                         *                             target. Using this flag can lead to dropped or
+                         *                             ignored configuration options if the target is
+                         *                             too old to parse them.
+                         * @param with_conntrack_state Whether to migrate conntrack entries for running
+                         *                             VMs.
                          * @return Result
                          */
 
-                        public Result migrate(String node) {
+                        public Result migrate(String resource_type, String node, Boolean skip_config_check,
+                                Boolean with_conntrack_state) {
                             Map<String, Object> parameters = new HashMap<>();
+                            parameters.put("resource-type", resource_type);
+                            parameters.put("node", node);
+                            parameters.put("skip-config-check", skip_config_check);
+                            parameters.put("with-conntrack-state", with_conntrack_state);
+                            return client.create("/cluster/ha/resources/" + this.sid + "/migrate", parameters);
+                        }
+
+                        /**
+                         * Request resource migration (online) to another node.
+                         * 
+                         * @param resource_type The resource type. Automatically determined from the
+                         *                      service ID.
+                         *                      Enum: ct,vm
+                         * @param node          Target node.
+                         * @return Result
+                         */
+
+                        public Result migrate(String resource_type, String node) {
+                            Map<String, Object> parameters = new HashMap<>();
+                            parameters.put("resource-type", resource_type);
                             parameters.put("node", node);
                             return client.create("/cluster/ha/resources/" + this.sid + "/migrate", parameters);
                         }
@@ -4605,7 +6280,7 @@ public class PveClient extends PveClientBase {
                      * 
                      * @param api              API plugin name
                      *                         Enum:
-                     *                         1984hosting,acmedns,acmeproxy,active24,ad,ali,alviy,anx,artfiles,arvan,aurora,autodns,aws,azion,azure,beget,bookmyname,bunny,cf,clouddns,cloudns,cn,conoha,constellix,cpanel,curanet,cyon,da,ddnss,desec,df,dgon,dnsexit,dnshome,dnsimple,dnsservices,doapi,domeneshop,dp,dpi,dreamhost,duckdns,durabledns,dyn,dynu,dynv6,easydns,edgecenter,edgedns,euserv,exoscale,fornex,freedns,freemyip,gandi_livedns,gcloud,gcore,gd,geoscaling,googledomains,he,he_ddns,hetzner,hetznercloud,hexonet,hostingde,huaweicloud,infoblox,infomaniak,internetbs,inwx,ionos,ionos_cloud,ipv64,ispconfig,jd,joker,kappernet,kas,kinghost,knot,la,leaseweb,lexicon,limacity,linode,linode_v4,loopia,lua,maradns,me,miab,mijnhost,misaka,myapi,mydevil,mydnsjp,mythic_beasts,namecheap,namecom,namesilo,nanelo,nederhost,neodigit,netcup,netlify,nic,njalla,nm,nsd,nsone,nsupdate,nw,oci,omglol,one,online,openprovider,openprovider_rest,openstack,opnsense,ovh,pdns,pleskxml,pointhq,porkbun,rackcorp,rackspace,rage4,rcode0,regru,scaleway,schlundtech,selectel,selfhost,servercow,simply,spaceship,technitium,tele3,tencent,timeweb,transip,udr,ultra,unoeuro,variomedia,veesp,vercel,vscale,vultr,websupport,west_cn,world4you,yandex360,yc,zilore,zone,zoneedit,zonomi
+                     *                         1984hosting,acmedns,acmeproxy,active24,ad,ali,alviy,anx,artfiles,arubabusiness,arvan,aurora,autodns,aws,azion,azure,baidu,beget,bh,bhosted,bookmyname,bunny,calrissia,cdmon,cf,clouddns,cloudns,cn,comlaude,conoha,constellix,cpanel,cpanel_uapi,creoline,curanet,cyon,czechia,da,ddnss,desec,df,dgon,dnsexit,dnshome,dnsimple,dnsmint,dnsservices,doapi,domeneshop,dp,dpi,dreamhost,duckdns,durabledns,dyn,dynu,dynv6,easydns,edgecenter,edgedns,efficientip,eurodns,euserv,exoscale,firestorm,fornex,freedns,freemyip,gandi_livedns,gcloud,gcore,gd,geoscaling,glesys,gname,googledomains,he,he_ddns,hestiacp,hetznercloud,hexonet,hostingde,hostinger,hostup,huaweicloud,hw,infoblox,infoblox_uddi,infomaniak,internetbs,inwx,ionos,ionos_cloud,ipprojects,ipv64,ispconfig,jd,joker,kappernet,kas,kinghost,knot,la,laodc,leaseweb,level27,lexicon,limacity,linode_v4,loopia,lua,maradns,me,mgwm,miab,mijnhost,misaka,muumuu,myapi,mydevil,mydnsjp,myloc,mythic_beasts,namecheap,namecom,namesilo,nanelo,nederhost,neodigit,netcup,netlify,nexdns,nic,njalla,nm,nsd,nsone,nsupdate,nw,oci,omglol,one,online,openprovider,openprovider_rest,openstack,opnsense,opteamax,optidata,opusdns,ovh,pdns,pleskxml,pointhq,porkbun,poweradmin,qc,rackcorp,rackspace,rage4,rcode0,regru,rltx,scaleway,schlundtech,selectel,selfhost,servercow,simply,sitehost,sotoon,spaceship,subreg,technitium,tele3,tencent,timeweb,transip,udr,ultra,unoeuro,variomedia,veesp,vercel,virakcloud,volcengine,vscale,vultr,websupport,wedos,west_cn,world4you,yandex360,yc,zilore,zone,zoneedit,zonomi
                      * @param data             DNS plugin data. (base64 encoded)
                      * @param delete           A list of settings you want to delete.
                      * @param digest           Prevent changes if current configuration file has a
@@ -4676,7 +6351,7 @@ public class PveClient extends PveClientBase {
                  *                         Enum: dns,standalone
                  * @param api              API plugin name
                  *                         Enum:
-                 *                         1984hosting,acmedns,acmeproxy,active24,ad,ali,alviy,anx,artfiles,arvan,aurora,autodns,aws,azion,azure,beget,bookmyname,bunny,cf,clouddns,cloudns,cn,conoha,constellix,cpanel,curanet,cyon,da,ddnss,desec,df,dgon,dnsexit,dnshome,dnsimple,dnsservices,doapi,domeneshop,dp,dpi,dreamhost,duckdns,durabledns,dyn,dynu,dynv6,easydns,edgecenter,edgedns,euserv,exoscale,fornex,freedns,freemyip,gandi_livedns,gcloud,gcore,gd,geoscaling,googledomains,he,he_ddns,hetzner,hetznercloud,hexonet,hostingde,huaweicloud,infoblox,infomaniak,internetbs,inwx,ionos,ionos_cloud,ipv64,ispconfig,jd,joker,kappernet,kas,kinghost,knot,la,leaseweb,lexicon,limacity,linode,linode_v4,loopia,lua,maradns,me,miab,mijnhost,misaka,myapi,mydevil,mydnsjp,mythic_beasts,namecheap,namecom,namesilo,nanelo,nederhost,neodigit,netcup,netlify,nic,njalla,nm,nsd,nsone,nsupdate,nw,oci,omglol,one,online,openprovider,openprovider_rest,openstack,opnsense,ovh,pdns,pleskxml,pointhq,porkbun,rackcorp,rackspace,rage4,rcode0,regru,scaleway,schlundtech,selectel,selfhost,servercow,simply,spaceship,technitium,tele3,tencent,timeweb,transip,udr,ultra,unoeuro,variomedia,veesp,vercel,vscale,vultr,websupport,west_cn,world4you,yandex360,yc,zilore,zone,zoneedit,zonomi
+                 *                         1984hosting,acmedns,acmeproxy,active24,ad,ali,alviy,anx,artfiles,arubabusiness,arvan,aurora,autodns,aws,azion,azure,baidu,beget,bh,bhosted,bookmyname,bunny,calrissia,cdmon,cf,clouddns,cloudns,cn,comlaude,conoha,constellix,cpanel,cpanel_uapi,creoline,curanet,cyon,czechia,da,ddnss,desec,df,dgon,dnsexit,dnshome,dnsimple,dnsmint,dnsservices,doapi,domeneshop,dp,dpi,dreamhost,duckdns,durabledns,dyn,dynu,dynv6,easydns,edgecenter,edgedns,efficientip,eurodns,euserv,exoscale,firestorm,fornex,freedns,freemyip,gandi_livedns,gcloud,gcore,gd,geoscaling,glesys,gname,googledomains,he,he_ddns,hestiacp,hetznercloud,hexonet,hostingde,hostinger,hostup,huaweicloud,hw,infoblox,infoblox_uddi,infomaniak,internetbs,inwx,ionos,ionos_cloud,ipprojects,ipv64,ispconfig,jd,joker,kappernet,kas,kinghost,knot,la,laodc,leaseweb,level27,lexicon,limacity,linode_v4,loopia,lua,maradns,me,mgwm,miab,mijnhost,misaka,muumuu,myapi,mydevil,mydnsjp,myloc,mythic_beasts,namecheap,namecom,namesilo,nanelo,nederhost,neodigit,netcup,netlify,nexdns,nic,njalla,nm,nsd,nsone,nsupdate,nw,oci,omglol,one,online,openprovider,openprovider_rest,openstack,opnsense,opteamax,optidata,opusdns,ovh,pdns,pleskxml,pointhq,porkbun,poweradmin,qc,rackcorp,rackspace,rage4,rcode0,regru,rltx,scaleway,schlundtech,selectel,selfhost,servercow,simply,sitehost,sotoon,spaceship,subreg,technitium,tele3,tencent,timeweb,transip,udr,ultra,unoeuro,variomedia,veesp,vercel,virakcloud,volcengine,vscale,vultr,websupport,wedos,west_cn,world4you,yandex360,yc,zilore,zone,zoneedit,zonomi
                  * @param data             DNS plugin data. (base64 encoded)
                  * @param disable          Flag to disable the config.
                  * @param nodes            List of cluster node names.
@@ -5078,9 +6753,11 @@ public class PveClient extends PveClientBase {
                  *                      for a rolling restart, never block and are named in the
                  *                      task log. The cluster-wide OSD map flags are only ever
                  *                      evaluated for an OSD restart, since they govern nothing
-                 *                      a mon, mgr or mds restart touches. The operator is
-                 *                      responsible for confirming the cluster is stable enough
-                 *                      to absorb a rolling restart.
+                 *                      a mon, mgr or mds restart touches. Likewise, a missing
+                 *                      active manager (MGR_DOWN) only blocks an OSD restart, as
+                 *                      only the OSD safety check needs a manager. The operator
+                 *                      is responsible for confirming the cluster is stable
+                 *                      enough to absorb a rolling restart.
                  * @param only_outdated OSDs only: restart only OSDs whose running version
                  *                      differs from the locally-installed ceph-osd binary on
                  *                      their host. Forwarded to each per-node sub-task so the
@@ -5192,6 +6869,8 @@ public class PveClient extends PveClientBase {
                  * boolean: passing true sets the flag, false unsets it, omitting it leaves the
                  * current state untouched. Runs as a worker task; returns a UPID to follow.
                  * 
+                 * @param noautoscale  The PG autoscaler does not change the number of PGs of
+                 *                     any pool.
                  * @param nobackfill   Backfilling of PGs is suspended.
                  * @param nodeep_scrub Deep Scrubbing is disabled.
                  * @param nodown       OSD failure reports are being ignored, such that the
@@ -5209,10 +6888,11 @@ public class PveClient extends PveClientBase {
                  * @return Result
                  */
 
-                public Result setFlags(Boolean nobackfill, Boolean nodeep_scrub, Boolean nodown, Boolean noin,
-                        Boolean noout, Boolean norebalance, Boolean norecover, Boolean noscrub, Boolean notieragent,
-                        Boolean noup, Boolean pause) {
+                public Result setFlags(Boolean noautoscale, Boolean nobackfill, Boolean nodeep_scrub, Boolean nodown,
+                        Boolean noin, Boolean noout, Boolean norebalance, Boolean norecover, Boolean noscrub,
+                        Boolean notieragent, Boolean noup, Boolean pause) {
                     Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("noautoscale", noautoscale);
                     parameters.put("nobackfill", nobackfill);
                     parameters.put("nodeep-scrub", nodeep_scrub);
                     parameters.put("nodown", nodown);
@@ -5320,6 +7000,299 @@ public class PveClient extends PveClientBase {
 
             public Result cephindex() {
                 return client.get("/cluster/ceph", null);
+            }
+
+        }
+
+        public class PVEMultipath {
+            private final PveClient client;
+
+            protected PVEMultipath(PveClient client) {
+                this.client = client;
+
+            }
+
+            private PVEOverrides overrides;
+
+            public PVEOverrides getOverrides() {
+                return overrides == null ? (overrides = new PVEOverrides(client)) : overrides;
+            }
+
+            private PVEWwid wwid;
+
+            public PVEWwid getWwid() {
+                return wwid == null ? (wwid = new PVEWwid(client)) : wwid;
+            }
+
+            public class PVEOverrides {
+                private final PveClient client;
+
+                protected PVEOverrides(PveClient client) {
+                    this.client = client;
+
+                }
+
+                /**
+                 * Read the verbatim multipath.conf override sections.
+                 * 
+                 * @return Result
+                 */
+
+                public Result readOverrides() {
+                    return client.get("/cluster/multipath/overrides", null);
+                }
+
+                /**
+                 * Set the verbatim multipath.conf sections for hardware-specific settings:
+                 * 'devices', 'overrides', 'defaults', 'blacklist' and 'blacklist_exceptions'
+                 * blocks, for example a 'devices' section with 'device' subsections.
+                 * 
+                 * @param digest    Prevent changes if current configuration file has a
+                 *                  different digest. This can be used to prevent concurrent
+                 *                  modifications.
+                 * @param overrides Verbatim override sections. Omit to clear them.
+                 * @return Result
+                 */
+
+                public Result setOverrides(String digest, String overrides) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("digest", digest);
+                    parameters.put("overrides", overrides);
+                    return client.set("/cluster/multipath/overrides", parameters);
+                }
+
+                /**
+                 * Set the verbatim multipath.conf sections for hardware-specific settings:
+                 * 'devices', 'overrides', 'defaults', 'blacklist' and 'blacklist_exceptions'
+                 * blocks, for example a 'devices' section with 'device' subsections.
+                 * 
+                 * @return Result
+                 */
+
+                public Result setOverrides() {
+                    return client.set("/cluster/multipath/overrides", null);
+                }
+
+            }
+
+            public class PVEWwid {
+                private final PveClient client;
+
+                protected PVEWwid(PveClient client) {
+                    this.client = client;
+
+                }
+
+                public PVEWwidItem get(Object wwid) {
+                    return new PVEWwidItem(client, wwid);
+                }
+
+                public class PVEWwidItem {
+                    private final PveClient client;
+                    private final Object wwid;
+
+                    protected PVEWwidItem(PveClient client, Object wwid) {
+                        this.client = client;
+                        this.wwid = wwid;
+                    }
+
+                    /**
+                     * Remove an explicit multipath entry without changing node allow-lists.
+                     * 
+                     * @param digest Prevent changes if current configuration file has a different
+                     *               digest. This can be used to prevent concurrent modifications.
+                     * @return Result
+                     */
+
+                    public Result removeWwid(String digest) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("digest", digest);
+                        return client.delete("/cluster/multipath/wwid/" + this.wwid + "", parameters);
+                    }
+
+                    /**
+                     * Remove an explicit multipath entry without changing node allow-lists.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result removeWwid() {
+                        return client.delete("/cluster/multipath/wwid/" + this.wwid + "", null);
+                    }
+
+                    /**
+                     * Read the explicit multipath entry of a WWID, with the digest of the
+                     * configuration it was read from.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result readWwid() {
+                        return client.get("/cluster/multipath/wwid/" + this.wwid + "", null);
+                    }
+
+                    /**
+                     * Update the alias, node restriction, and per-LUN settings of an explicit
+                     * multipath entry.
+                     * 
+                     * @param alias          The name of the multipath map.
+                     * @param delete         Comma-separated list of settings to unset.
+                     * @param digest         Prevent changes if current configuration file has a
+                     *                       different digest. This can be used to prevent
+                     *                       concurrent modifications.
+                     * @param no_path_retry  The action or number of retries when all paths are
+                     *                       down.
+                     * @param nodes          The nodes that should assemble the map, or all nodes
+                     *                       when unset.
+                     * @param paths_expected The number of paths each node should have to the LUN. A
+                     *                       node with fewer paths reports the LUN as degraded.
+                     * @return Result
+                     */
+
+                    public Result updateWwid(String alias, String delete, String digest, String no_path_retry,
+                            String nodes, Integer paths_expected) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("alias", alias);
+                        parameters.put("delete", delete);
+                        parameters.put("digest", digest);
+                        parameters.put("no-path-retry", no_path_retry);
+                        parameters.put("nodes", nodes);
+                        parameters.put("paths-expected", paths_expected);
+                        return client.set("/cluster/multipath/wwid/" + this.wwid + "", parameters);
+                    }
+
+                    /**
+                     * Update the alias, node restriction, and per-LUN settings of an explicit
+                     * multipath entry.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result updateWwid() {
+                        return client.set("/cluster/multipath/wwid/" + this.wwid + "", null);
+                    }
+
+                }
+
+                /**
+                 * List the explicit multipath entries with their alias and per-LUN settings.
+                 * 
+                 * @return Result
+                 */
+
+                public Result wwidIndex() {
+                    return client.get("/cluster/multipath/wwid", null);
+                }
+
+                /**
+                 * Add an explicit multipath entry for a LUN, with an optional alias, node
+                 * restriction, and per-LUN settings. For a LUN of an iSCSI storage with
+                 * multipath enabled, an entry is only needed to set an alias or per-LUN
+                 * settings. The entry keeps the LUN managed even if the storage's
+                 * 'managed-multipath' option is disabled.
+                 * 
+                 * @param wwid           The WWID of the LUN to manage via multipath.
+                 * @param alias          The name of the multipath map.
+                 * @param digest         Prevent changes if current configuration file has a
+                 *                       different digest. This can be used to prevent
+                 *                       concurrent modifications.
+                 * @param no_path_retry  The action or number of retries when all paths are
+                 *                       down.
+                 * @param nodes          The nodes that should assemble the map, or all nodes
+                 *                       when unset.
+                 * @param paths_expected The number of paths each node should have to the LUN. A
+                 *                       node with fewer paths reports the LUN as degraded.
+                 * @return Result
+                 */
+
+                public Result addWwid(String wwid, String alias, String digest, String no_path_retry, String nodes,
+                        Integer paths_expected) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("wwid", wwid);
+                    parameters.put("alias", alias);
+                    parameters.put("digest", digest);
+                    parameters.put("no-path-retry", no_path_retry);
+                    parameters.put("nodes", nodes);
+                    parameters.put("paths-expected", paths_expected);
+                    return client.create("/cluster/multipath/wwid", parameters);
+                }
+
+                /**
+                 * Add an explicit multipath entry for a LUN, with an optional alias, node
+                 * restriction, and per-LUN settings. For a LUN of an iSCSI storage with
+                 * multipath enabled, an entry is only needed to set an alias or per-LUN
+                 * settings. The entry keeps the LUN managed even if the storage's
+                 * 'managed-multipath' option is disabled.
+                 * 
+                 * @param wwid The WWID of the LUN to manage via multipath.
+                 * @return Result
+                 */
+
+                public Result addWwid(String wwid) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("wwid", wwid);
+                    return client.create("/cluster/multipath/wwid", parameters);
+                }
+
+            }
+
+            /**
+             * Directory index.
+             * 
+             * @return Result
+             */
+
+            public Result index() {
+                return client.get("/cluster/multipath", null);
+            }
+
+        }
+
+        public class PVESan {
+            private final PveClient client;
+
+            protected PVESan(PveClient client) {
+                this.client = client;
+
+            }
+
+            private PVEStatus status;
+
+            public PVEStatus getStatus() {
+                return status == null ? (status = new PVEStatus(client)) : status;
+            }
+
+            public class PVEStatus {
+                private final PveClient client;
+
+                protected PVEStatus(PveClient client) {
+                    this.client = client;
+
+                }
+
+                /**
+                 * Report the SAN status of the nodes, with their initiator names, and the
+                 * multipath health of each LUN on each node, with as summary the worst known
+                 * state among the nodes that should see or report the LUN. Nodes whose state is
+                 * unknown are not counted.
+                 * 
+                 * @return Result
+                 */
+
+                public Result status() {
+                    return client.get("/cluster/san/status", null);
+                }
+
+            }
+
+            /**
+             * Directory index.
+             * 
+             * @return Result
+             */
+
+            public Result index() {
+                return client.get("/cluster/san", null);
             }
 
         }
@@ -6795,7 +8768,8 @@ public class PveClient extends PveClientBase {
                              * Update sdn subnet object configuration.
                              * 
                              * @param delete          A list of settings you want to delete.
-                             * @param dhcp_dns_server IP address for the DNS server
+                             * @param dhcp_dns_server DNS server IP address. Must use the same address
+                             *                        family as the subnet.
                              * @param dhcp_range      A list of DHCP ranges for this subnet
                              * @param digest          Prevent changes if current configuration file has a
                              *                        different digest. This can be used to prevent
@@ -6869,7 +8843,8 @@ public class PveClient extends PveClientBase {
                          * @param subnet          The SDN subnet object identifier.
                          * @param type
                          *                        Enum: subnet
-                         * @param dhcp_dns_server IP address for the DNS server
+                         * @param dhcp_dns_server DNS server IP address. Must use the same address
+                         *                        family as the subnet.
                          * @param dhcp_range      A list of DHCP ranges for this subnet
                          * @param dnszoneprefix   dns domain zone prefix ex: 'adm' -&gt;
                          *                        &lt;hostname&gt;.adm.mydomain.com
@@ -6926,31 +8901,30 @@ public class PveClient extends PveClientBase {
                          * Delete IP Mappings in a VNet
                          * 
                          * @param ip   The IP address to delete
-                         * @param zone The SDN zone object identifier.
                          * @param mac  Unicast MAC address.
+                         * @param zone DEPRECATED: value is ignored and parameter will be removed with
+                         *             PVE 10
                          * @return Result
                          */
 
-                        public Result ipdelete(String ip, String zone, String mac) {
+                        public Result ipdelete(String ip, String mac, String zone) {
                             Map<String, Object> parameters = new HashMap<>();
                             parameters.put("ip", ip);
-                            parameters.put("zone", zone);
                             parameters.put("mac", mac);
+                            parameters.put("zone", zone);
                             return client.delete("/cluster/sdn/vnets/" + this.vnet + "/ips", parameters);
                         }
 
                         /**
                          * Delete IP Mappings in a VNet
                          * 
-                         * @param ip   The IP address to delete
-                         * @param zone The SDN zone object identifier.
+                         * @param ip The IP address to delete
                          * @return Result
                          */
 
-                        public Result ipdelete(String ip, String zone) {
+                        public Result ipdelete(String ip) {
                             Map<String, Object> parameters = new HashMap<>();
                             parameters.put("ip", ip);
-                            parameters.put("zone", zone);
                             return client.delete("/cluster/sdn/vnets/" + this.vnet + "/ips", parameters);
                         }
 
@@ -6958,31 +8932,30 @@ public class PveClient extends PveClientBase {
                          * Create IP Mapping in a VNet
                          * 
                          * @param ip   The IP address to associate with the given MAC address
-                         * @param zone The SDN zone object identifier.
                          * @param mac  Unicast MAC address.
+                         * @param zone DEPRECATED: value is ignored and parameter will be removed with
+                         *             PVE 10
                          * @return Result
                          */
 
-                        public Result ipcreate(String ip, String zone, String mac) {
+                        public Result ipcreate(String ip, String mac, String zone) {
                             Map<String, Object> parameters = new HashMap<>();
                             parameters.put("ip", ip);
-                            parameters.put("zone", zone);
                             parameters.put("mac", mac);
+                            parameters.put("zone", zone);
                             return client.create("/cluster/sdn/vnets/" + this.vnet + "/ips", parameters);
                         }
 
                         /**
                          * Create IP Mapping in a VNet
                          * 
-                         * @param ip   The IP address to associate with the given MAC address
-                         * @param zone The SDN zone object identifier.
+                         * @param ip The IP address to associate with the given MAC address
                          * @return Result
                          */
 
-                        public Result ipcreate(String ip, String zone) {
+                        public Result ipcreate(String ip) {
                             Map<String, Object> parameters = new HashMap<>();
                             parameters.put("ip", ip);
-                            parameters.put("zone", zone);
                             return client.create("/cluster/sdn/vnets/" + this.vnet + "/ips", parameters);
                         }
 
@@ -6990,33 +8963,32 @@ public class PveClient extends PveClientBase {
                          * Update IP Mapping in a VNet
                          * 
                          * @param ip   The IP address to associate with the given MAC address
-                         * @param zone The SDN zone object identifier.
                          * @param mac  Unicast MAC address.
                          * @param vmid The (unique) ID of the VM.
+                         * @param zone DEPRECATED: value is ignored and parameter will be removed with
+                         *             PVE 10
                          * @return Result
                          */
 
-                        public Result ipupdate(String ip, String zone, String mac, Integer vmid) {
+                        public Result ipupdate(String ip, String mac, Integer vmid, String zone) {
                             Map<String, Object> parameters = new HashMap<>();
                             parameters.put("ip", ip);
-                            parameters.put("zone", zone);
                             parameters.put("mac", mac);
                             parameters.put("vmid", vmid);
+                            parameters.put("zone", zone);
                             return client.set("/cluster/sdn/vnets/" + this.vnet + "/ips", parameters);
                         }
 
                         /**
                          * Update IP Mapping in a VNet
                          * 
-                         * @param ip   The IP address to associate with the given MAC address
-                         * @param zone The SDN zone object identifier.
+                         * @param ip The IP address to associate with the given MAC address
                          * @return Result
                          */
 
-                        public Result ipupdate(String ip, String zone) {
+                        public Result ipupdate(String ip) {
                             Map<String, Object> parameters = new HashMap<>();
                             parameters.put("ip", ip);
-                            parameters.put("zone", zone);
                             return client.set("/cluster/sdn/vnets/" + this.vnet + "/ips", parameters);
                         }
 
@@ -7265,6 +9237,9 @@ public class PveClient extends PveClientBase {
                      *                                    managed.
                      * @param bridge_disable_mac_learning Disable auto mac learning.
                      * @param controller                  Controller for this zone.
+                     * @param ct_zone                     Conntrack zone of the dedicated VRF,
+                     *                                    assigned automatically.
+                     * @param dedicated_vrf               Create a dedicated VRF for the zone.
                      * @param delete                      A list of settings you want to delete.
                      * @param dhcp                        Type of the DHCP backend for this zone
                      *                                    Enum: dnsmasq
@@ -7292,6 +9267,8 @@ public class PveClient extends PveClientBase {
                      *                                    part of the VXLAN zone. Usually the IPs of
                      *                                    the nodes.
                      * @param reversedns                  reverse dns api server
+                     * @param route                       Static routes of a simple zone, installed
+                     *                                    in its dedicated VRF, which they require.
                      * @param rt_import                   List of Route Targets that should be
                      *                                    imported into the VRF of the zone.
                      * @param secondary_controllers       Additional controllers.
@@ -7306,17 +9283,20 @@ public class PveClient extends PveClientBase {
                      */
 
                     public Result update(Boolean advertise_subnets, String bridge, Boolean bridge_disable_mac_learning,
-                            String controller, String delete, String dhcp, String digest,
-                            Boolean disable_arp_nd_suppression, String dns, String dnszone, Integer dp_id,
-                            String exitnodes, Boolean exitnodes_local_routing, String exitnodes_primary, String fabric,
-                            String ipam, String lock_token, String mac, Integer mtu, String nodes, String peers,
-                            String reversedns, String rt_import, List<Object> secondary_controllers, Integer tag,
-                            String vlan_protocol, Integer vrf_vxlan, Integer vxlan_port) {
+                            String controller, Integer ct_zone, Boolean dedicated_vrf, String delete, String dhcp,
+                            String digest, Boolean disable_arp_nd_suppression, String dns, String dnszone,
+                            Integer dp_id, String exitnodes, Boolean exitnodes_local_routing, String exitnodes_primary,
+                            String fabric, String ipam, String lock_token, String mac, Integer mtu, String nodes,
+                            String peers, String reversedns, List<Object> route, String rt_import,
+                            List<Object> secondary_controllers, Integer tag, String vlan_protocol, Integer vrf_vxlan,
+                            Integer vxlan_port) {
                         Map<String, Object> parameters = new HashMap<>();
                         parameters.put("advertise-subnets", advertise_subnets);
                         parameters.put("bridge", bridge);
                         parameters.put("bridge-disable-mac-learning", bridge_disable_mac_learning);
                         parameters.put("controller", controller);
+                        parameters.put("ct-zone", ct_zone);
+                        parameters.put("dedicated-vrf", dedicated_vrf);
                         parameters.put("delete", delete);
                         parameters.put("dhcp", dhcp);
                         parameters.put("digest", digest);
@@ -7335,6 +9315,7 @@ public class PveClient extends PveClientBase {
                         parameters.put("nodes", nodes);
                         parameters.put("peers", peers);
                         parameters.put("reversedns", reversedns);
+                        parameters.put("route", route);
                         parameters.put("rt-import", rt_import);
                         parameters.put("secondary-controllers", secondary_controllers);
                         parameters.put("tag", tag);
@@ -7396,6 +9377,9 @@ public class PveClient extends PveClientBase {
                  *                                    managed.
                  * @param bridge_disable_mac_learning Disable auto mac learning.
                  * @param controller                  Controller for this zone.
+                 * @param ct_zone                     Conntrack zone of the dedicated VRF,
+                 *                                    assigned automatically.
+                 * @param dedicated_vrf               Create a dedicated VRF for the zone.
                  * @param dhcp                        Type of the DHCP backend for this zone
                  *                                    Enum: dnsmasq
                  * @param disable_arp_nd_suppression  Suppress IPv4 ARP &amp;&amp; IPv6
@@ -7419,6 +9403,8 @@ public class PveClient extends PveClientBase {
                  *                                    part of the VXLAN zone. Usually the IPs of
                  *                                    the nodes.
                  * @param reversedns                  reverse dns api server
+                 * @param route                       Static routes of a simple zone, installed
+                 *                                    in its dedicated VRF, which they require.
                  * @param rt_import                   List of Route Targets that should be
                  *                                    imported into the VRF of the zone.
                  * @param secondary_controllers       Additional controllers.
@@ -7433,12 +9419,12 @@ public class PveClient extends PveClientBase {
                  */
 
                 public Result create(String type, String zone, Boolean advertise_subnets, String bridge,
-                        Boolean bridge_disable_mac_learning, String controller, String dhcp,
-                        Boolean disable_arp_nd_suppression, String dns, String dnszone, Integer dp_id, String exitnodes,
-                        Boolean exitnodes_local_routing, String exitnodes_primary, String fabric, String ipam,
-                        String lock_token, String mac, Integer mtu, String nodes, String peers, String reversedns,
-                        String rt_import, List<Object> secondary_controllers, Integer tag, String vlan_protocol,
-                        Integer vrf_vxlan, Integer vxlan_port) {
+                        Boolean bridge_disable_mac_learning, String controller, Integer ct_zone, Boolean dedicated_vrf,
+                        String dhcp, Boolean disable_arp_nd_suppression, String dns, String dnszone, Integer dp_id,
+                        String exitnodes, Boolean exitnodes_local_routing, String exitnodes_primary, String fabric,
+                        String ipam, String lock_token, String mac, Integer mtu, String nodes, String peers,
+                        String reversedns, List<Object> route, String rt_import, List<Object> secondary_controllers,
+                        Integer tag, String vlan_protocol, Integer vrf_vxlan, Integer vxlan_port) {
                     Map<String, Object> parameters = new HashMap<>();
                     parameters.put("type", type);
                     parameters.put("zone", zone);
@@ -7446,6 +9432,8 @@ public class PveClient extends PveClientBase {
                     parameters.put("bridge", bridge);
                     parameters.put("bridge-disable-mac-learning", bridge_disable_mac_learning);
                     parameters.put("controller", controller);
+                    parameters.put("ct-zone", ct_zone);
+                    parameters.put("dedicated-vrf", dedicated_vrf);
                     parameters.put("dhcp", dhcp);
                     parameters.put("disable-arp-nd-suppression", disable_arp_nd_suppression);
                     parameters.put("dns", dns);
@@ -7462,6 +9450,7 @@ public class PveClient extends PveClientBase {
                     parameters.put("nodes", nodes);
                     parameters.put("peers", peers);
                     parameters.put("reversedns", reversedns);
+                    parameters.put("route", route);
                     parameters.put("rt-import", rt_import);
                     parameters.put("secondary-controllers", secondary_controllers);
                     parameters.put("tag", tag);
@@ -8211,13 +10200,14 @@ public class PveClient extends PveClientBase {
                          * @param route_filter         A prefix list that should be used for filtering
                          *                             routes that are to be installed into the kernel
                          *                             routing table
+                         * @param zone                 Simple zone whose VRF contains this fabric.
                          * @return Result
                          */
 
                         public Result updateFabric(List<Object> delete, String protocol, List<Object> redistribute,
                                 String area, Float csnp_interval, String digest, Float hello_interval,
                                 String ip6_prefix, String ip_prefix, String lock_token, Float persistent_keepalive,
-                                String route_filter) {
+                                String route_filter, String zone) {
                             Map<String, Object> parameters = new HashMap<>();
                             parameters.put("delete", delete);
                             parameters.put("protocol", protocol);
@@ -8231,6 +10221,7 @@ public class PveClient extends PveClientBase {
                             parameters.put("lock-token", lock_token);
                             parameters.put("persistent_keepalive", persistent_keepalive);
                             parameters.put("route_filter", route_filter);
+                            parameters.put("zone", zone);
                             return client.set("/cluster/sdn/fabrics/fabric/" + this.id + "", parameters);
                         }
 
@@ -8312,12 +10303,14 @@ public class PveClient extends PveClientBase {
                      * @param route_filter         A prefix list that should be used for filtering
                      *                             routes that are to be installed into the kernel
                      *                             routing table
+                     * @param zone                 Simple zone whose VRF contains this fabric.
                      * @return Result
                      */
 
                     public Result addFabric(String id, String protocol, List<Object> redistribute, String area,
                             Float csnp_interval, String digest, Float hello_interval, String ip6_prefix,
-                            String ip_prefix, String lock_token, Float persistent_keepalive, String route_filter) {
+                            String ip_prefix, String lock_token, Float persistent_keepalive, String route_filter,
+                            String zone) {
                         Map<String, Object> parameters = new HashMap<>();
                         parameters.put("id", id);
                         parameters.put("protocol", protocol);
@@ -8331,6 +10324,7 @@ public class PveClient extends PveClientBase {
                         parameters.put("lock-token", lock_token);
                         parameters.put("persistent_keepalive", persistent_keepalive);
                         parameters.put("route_filter", route_filter);
+                        parameters.put("zone", zone);
                         return client.create("/cluster/sdn/fabrics/fabric", parameters);
                     }
 
@@ -9510,6 +11504,7 @@ public class PveClient extends PveClientBase {
              * @param bwlimit            Set I/O bandwidth limit for various operations (in
              *                           KiB/s).
              * @param consent_text       Consent text that is displayed before logging in.
+             *                           Needs to be base64 encoded.
              * @param console            Select the default Console viewer. You can either
              *                           use the builtin java applet (VNC; deprecated and
              *                           maps to html5), an external virt-viewer comtatible
@@ -9566,6 +11561,9 @@ public class PveClient extends PveClientBase {
              *                           'user-tag-access' also require `Sys.Modify`.
              * @param replication        For cluster wide replication settings.
              * @param tag_style          Tag style options.
+             * @param token_policy       Cluster-wide policy for creating and updating API
+             *                           tokens, for example to enforce an expiration date
+             *                           or privilege separation.
              * @param u2f                u2f
              * @param user_tag_access    Privilege options for user-settable tags
              * @param webauthn           webauthn configuration
@@ -9576,7 +11574,8 @@ public class PveClient extends PveClientBase {
                     String description, String email_from, String fencing, String ha, String http_proxy,
                     String keyboard, String language, String location, String mac_prefix, Integer max_workers,
                     String migration, Boolean migration_unsecure, String next_id, String notify, String registered_tags,
-                    String replication, String tag_style, String u2f, String user_tag_access, String webauthn) {
+                    String replication, String tag_style, String token_policy, String u2f, String user_tag_access,
+                    String webauthn) {
                 Map<String, Object> parameters = new HashMap<>();
                 parameters.put("bwlimit", bwlimit);
                 parameters.put("consent-text", consent_text);
@@ -9600,6 +11599,7 @@ public class PveClient extends PveClientBase {
                 parameters.put("registered-tags", registered_tags);
                 parameters.put("replication", replication);
                 parameters.put("tag-style", tag_style);
+                parameters.put("token-policy", token_policy);
                 parameters.put("u2f", u2f);
                 parameters.put("user-tag-access", user_tag_access);
                 parameters.put("webauthn", webauthn);
@@ -9764,6 +11764,12 @@ public class PveClient extends PveClientBase {
                 return hardware == null ? (hardware = new PVEHardware(client, this.node)) : hardware;
             }
 
+            private PVESan san;
+
+            public PVESan getSan() {
+                return san == null ? (san = new PVESan(client, this.node)) : san;
+            }
+
             private PVECapabilities capabilities;
 
             public PVECapabilities getCapabilities() {
@@ -9816,6 +11822,12 @@ public class PveClient extends PveClientBase {
 
             public PVESdn getSdn() {
                 return sdn == null ? (sdn = new PVESdn(client, this.node)) : sdn;
+            }
+
+            private PVEAccessLog accessLog;
+
+            public PVEAccessLog getAccessLog() {
+                return accessLog == null ? (accessLog = new PVEAccessLog(client, this.node)) : accessLog;
             }
 
             private PVEVersion version;
@@ -9962,6 +11974,12 @@ public class PveClient extends PveClientBase {
 
             public PVEHosts getHosts() {
                 return hosts == null ? (hosts = new PVEHosts(client, this.node)) : hosts;
+            }
+
+            private PVEMaintenance maintenance;
+
+            public PVEMaintenance getMaintenance() {
+                return maintenance == null ? (maintenance = new PVEMaintenance(client, this.node)) : maintenance;
             }
 
             public class PVEQemu {
@@ -10544,15 +12562,12 @@ public class PveClient extends PveClientBase {
                                 /**
                                  * Update IP or Network alias.
                                  * 
-                                 * @param cidr Network/IP specification in CIDR format.
                                  * @return Result
                                  */
 
-                                public Result updateAlias(String cidr) {
-                                    Map<String, Object> parameters = new HashMap<>();
-                                    parameters.put("cidr", cidr);
+                                public Result updateAlias() {
                                     return client.set("/nodes/" + this.node + "/qemu/" + this.vmid
-                                            + "/firewall/aliases/" + this.name + "", parameters);
+                                            + "/firewall/aliases/" + this.name + "", null);
                                 }
 
                             }
@@ -11064,6 +13079,29 @@ public class PveClient extends PveClientBase {
                             return fstrim == null ? (fstrim = new PVEFstrim(client, this.node, this.vmid)) : fstrim;
                         }
 
+                        private PVEGetCpustats getCpustats;
+
+                        public PVEGetCpustats getGetCpustats() {
+                            return getCpustats == null
+                                    ? (getCpustats = new PVEGetCpustats(client, this.node, this.vmid))
+                                    : getCpustats;
+                        }
+
+                        private PVEGetDisks getDisks;
+
+                        public PVEGetDisks getGetDisks() {
+                            return getDisks == null ? (getDisks = new PVEGetDisks(client, this.node, this.vmid))
+                                    : getDisks;
+                        }
+
+                        private PVEGetDiskstats getDiskstats;
+
+                        public PVEGetDiskstats getGetDiskstats() {
+                            return getDiskstats == null
+                                    ? (getDiskstats = new PVEGetDiskstats(client, this.node, this.vmid))
+                                    : getDiskstats;
+                        }
+
                         private PVEGetFsinfo getFsinfo;
 
                         public PVEGetFsinfo getGetFsinfo() {
@@ -11077,6 +13115,12 @@ public class PveClient extends PveClientBase {
                             return getHostName == null
                                     ? (getHostName = new PVEGetHostName(client, this.node, this.vmid))
                                     : getHostName;
+                        }
+
+                        private PVEGetLoad getLoad;
+
+                        public PVEGetLoad getGetLoad() {
+                            return getLoad == null ? (getLoad = new PVEGetLoad(client, this.node, this.vmid)) : getLoad;
                         }
 
                         private PVEGetMemoryBlockInfo getMemoryBlockInfo;
@@ -11311,6 +13355,78 @@ public class PveClient extends PveClientBase {
 
                         }
 
+                        public class PVEGetCpustats {
+                            private final PveClient client;
+                            private final Object node;
+                            private final Object vmid;
+
+                            protected PVEGetCpustats(PveClient client, Object node, Object vmid) {
+                                this.client = client;
+                                this.node = node;
+                                this.vmid = vmid;
+                            }
+
+                            /**
+                             * Execute get-cpustats.
+                             * 
+                             * @return Result
+                             */
+
+                            public Result getCpustats() {
+                                return client.get("/nodes/" + this.node + "/qemu/" + this.vmid + "/agent/get-cpustats",
+                                        null);
+                            }
+
+                        }
+
+                        public class PVEGetDisks {
+                            private final PveClient client;
+                            private final Object node;
+                            private final Object vmid;
+
+                            protected PVEGetDisks(PveClient client, Object node, Object vmid) {
+                                this.client = client;
+                                this.node = node;
+                                this.vmid = vmid;
+                            }
+
+                            /**
+                             * Execute get-disks.
+                             * 
+                             * @return Result
+                             */
+
+                            public Result getDisks() {
+                                return client.get("/nodes/" + this.node + "/qemu/" + this.vmid + "/agent/get-disks",
+                                        null);
+                            }
+
+                        }
+
+                        public class PVEGetDiskstats {
+                            private final PveClient client;
+                            private final Object node;
+                            private final Object vmid;
+
+                            protected PVEGetDiskstats(PveClient client, Object node, Object vmid) {
+                                this.client = client;
+                                this.node = node;
+                                this.vmid = vmid;
+                            }
+
+                            /**
+                             * Execute get-diskstats.
+                             * 
+                             * @return Result
+                             */
+
+                            public Result getDiskstats() {
+                                return client.get("/nodes/" + this.node + "/qemu/" + this.vmid + "/agent/get-diskstats",
+                                        null);
+                            }
+
+                        }
+
                         public class PVEGetFsinfo {
                             private final PveClient client;
                             private final Object node;
@@ -11354,6 +13470,30 @@ public class PveClient extends PveClientBase {
 
                             public Result getHostName() {
                                 return client.get("/nodes/" + this.node + "/qemu/" + this.vmid + "/agent/get-host-name",
+                                        null);
+                            }
+
+                        }
+
+                        public class PVEGetLoad {
+                            private final PveClient client;
+                            private final Object node;
+                            private final Object vmid;
+
+                            protected PVEGetLoad(PveClient client, Object node, Object vmid) {
+                                this.client = client;
+                                this.node = node;
+                                this.vmid = vmid;
+                            }
+
+                            /**
+                             * Execute get-load.
+                             * 
+                             * @return Result
+                             */
+
+                            public Result getLoad() {
+                                return client.get("/nodes/" + this.node + "/qemu/" + this.vmid + "/agent/get-load",
                                         null);
                             }
 
@@ -11933,7 +14073,7 @@ public class PveClient extends PveClientBase {
                          * 
                          * @param command The QGA command.
                          *                Enum:
-                         *                fsfreeze-freeze,fsfreeze-status,fsfreeze-thaw,fstrim,get-fsinfo,get-host-name,get-memory-block-info,get-memory-blocks,get-osinfo,get-time,get-timezone,get-users,get-vcpus,info,network-get-interfaces,ping,shutdown,suspend-disk,suspend-hybrid,suspend-ram
+                         *                fsfreeze-freeze,fsfreeze-status,fsfreeze-thaw,fstrim,get-cpustats,get-disks,get-diskstats,get-fsinfo,get-host-name,get-load,get-memory-block-info,get-memory-blocks,get-osinfo,get-time,get-timezone,get-users,get-vcpus,info,network-get-interfaces,ping,shutdown,suspend-disk,suspend-hybrid,suspend-ram
                          * @return Result
                          */
 
@@ -12211,7 +14351,7 @@ public class PveClient extends PveClientBase {
                          *                               indicates a Microsoft Windows OS.
                          * @param lock_                  Lock/unlock the VM.
                          *                               Enum:
-                         *                               backup,clone,create,migrate,rollback,snapshot,snapshot-delete,suspending,suspended
+                         *                               backup,clone,create,import,migrate,rollback,snapshot,snapshot-delete,suspending,suspended
                          * @param machine                Specify the QEMU machine.
                          * @param memory                 Memory properties.
                          * @param migrate_downtime       Set maximum tolerated downtime (in seconds) for
@@ -12571,7 +14711,7 @@ public class PveClient extends PveClientBase {
                          *                           Microsoft Windows OS.
                          * @param lock_              Lock/unlock the VM.
                          *                           Enum:
-                         *                           backup,clone,create,migrate,rollback,snapshot,snapshot-delete,suspending,suspended
+                         *                           backup,clone,create,import,migrate,rollback,snapshot,snapshot-delete,suspending,suspended
                          * @param machine            Specify the QEMU machine.
                          * @param memory             Memory properties.
                          * @param migrate_downtime   Set maximum tolerated downtime (in seconds) for
@@ -13204,6 +15344,11 @@ public class PveClient extends PveClientBase {
                              *                             option.
                              * @param stateuri             Some command save/restore state from this
                              *                             location.
+                             * @param sync_time_on_resume  Override the 'sync-time-on-resume' setting from
+                             *                             the VM's guest agent (QGA) config for this start
+                             *                             only. Controls whether the guest's clock is
+                             *                             synchronized when starting a hibernated VM. No
+                             *                             effect on a regular start.
                              * @param targetstorage        Mapping from source to target storages. Providing
                              *                             only a single storage ID maps all source storages
                              *                             to that storage. Providing the special value '1'
@@ -13216,8 +15361,8 @@ public class PveClient extends PveClientBase {
 
                             public Result vmStart(String force_cpu, String machine, String migratedfrom,
                                     String migration_network, String migration_type, String nets_host_mtu,
-                                    Boolean skiplock, String stateuri, String targetstorage, Integer timeout,
-                                    Boolean with_conntrack_state) {
+                                    Boolean skiplock, String stateuri, Boolean sync_time_on_resume,
+                                    String targetstorage, Integer timeout, Boolean with_conntrack_state) {
                                 Map<String, Object> parameters = new HashMap<>();
                                 parameters.put("force-cpu", force_cpu);
                                 parameters.put("machine", machine);
@@ -13227,6 +15372,7 @@ public class PveClient extends PveClientBase {
                                 parameters.put("nets-host-mtu", nets_host_mtu);
                                 parameters.put("skiplock", skiplock);
                                 parameters.put("stateuri", stateuri);
+                                parameters.put("sync-time-on-resume", sync_time_on_resume);
                                 parameters.put("targetstorage", targetstorage);
                                 parameters.put("timeout", timeout);
                                 parameters.put("with-conntrack-state", with_conntrack_state);
@@ -13482,16 +15628,23 @@ public class PveClient extends PveClientBase {
                             /**
                              * Resume virtual machine.
                              * 
-                             * @param nocheck  Do not check whether the VM is running, used internally
-                             *                 during migration. Only root may use this option.
-                             * @param skiplock Ignore locks - only root is allowed to use this option.
+                             * @param nocheck             Do not check whether the VM is running, used
+                             *                            internally during migration. Only root may use
+                             *                            this option.
+                             * @param skiplock            Ignore locks - only root is allowed to use this
+                             *                            option.
+                             * @param sync_time_on_resume Override the 'sync-time-on-resume' setting from
+                             *                            the VM's guest agent (QGA) config for this resume
+                             *                            only. Controls whether the guest's clock is
+                             *                            synchronized after resuming the VM.
                              * @return Result
                              */
 
-                            public Result vmResume(Boolean nocheck, Boolean skiplock) {
+                            public Result vmResume(Boolean nocheck, Boolean skiplock, Boolean sync_time_on_resume) {
                                 Map<String, Object> parameters = new HashMap<>();
                                 parameters.put("nocheck", nocheck);
                                 parameters.put("skiplock", skiplock);
+                                parameters.put("sync-time-on-resume", sync_time_on_resume);
                                 return client.create("/nodes/" + this.node + "/qemu/" + this.vmid + "/status/resume",
                                         parameters);
                             }
@@ -13795,6 +15948,11 @@ public class PveClient extends PveClientBase {
                          *                             Enum: secure,insecure
                          * @param online               Use online/live migration if VM is running.
                          *                             Ignored if VM is stopped.
+                         * @param skip_config_check    For intra-cluster migration. Skip checking if the
+                         *                             configuration can be parsed successfully by the
+                         *                             target. Using this flag can lead to dropped
+                         *                             configuration options if the target is too old to
+                         *                             parse them.
                          * @param targetstorage        Mapping from source to target storages. Providing
                          *                             only a single storage ID maps all source storages
                          *                             to that storage. Providing the special value '1'
@@ -13806,7 +15964,7 @@ public class PveClient extends PveClientBase {
                          */
 
                         public Result migrateVm(String target, Integer bwlimit, Boolean force, String migration_network,
-                                String migration_type, Boolean online, String targetstorage,
+                                String migration_type, Boolean online, Boolean skip_config_check, String targetstorage,
                                 Boolean with_conntrack_state, Boolean with_local_disks) {
                             Map<String, Object> parameters = new HashMap<>();
                             parameters.put("target", target);
@@ -13815,6 +15973,7 @@ public class PveClient extends PveClientBase {
                             parameters.put("migration_network", migration_network);
                             parameters.put("migration_type", migration_type);
                             parameters.put("online", online);
+                            parameters.put("skip-config-check", skip_config_check);
                             parameters.put("targetstorage", targetstorage);
                             parameters.put("with-conntrack-state", with_conntrack_state);
                             parameters.put("with-local-disks", with_local_disks);
@@ -13860,6 +16019,9 @@ public class PveClient extends PveClientBase {
                          *                        a single storage ID maps all source storages to that
                          *                        storage. Providing the special value '1' will map each
                          *                        source storage to itself.
+                         * @param allow_new_uid   Allow the migration if another guest in the target
+                         *                        cluster already has the uid of this guest. The
+                         *                        migrated guest then gets a new uid.
                          * @param bwlimit         Override I/O bandwidth limit (in KiB/s).
                          * @param delete          Delete the original VM and related data after
                          *                        successful migration. By default the original VM is
@@ -13871,12 +16033,13 @@ public class PveClient extends PveClientBase {
                          */
 
                         public Result remoteMigrateVm(String target_bridge, String target_endpoint,
-                                String target_storage, Integer bwlimit, Boolean delete, Boolean online,
-                                Integer target_vmid) {
+                                String target_storage, Boolean allow_new_uid, Integer bwlimit, Boolean delete,
+                                Boolean online, Integer target_vmid) {
                             Map<String, Object> parameters = new HashMap<>();
                             parameters.put("target-bridge", target_bridge);
                             parameters.put("target-endpoint", target_endpoint);
                             parameters.put("target-storage", target_storage);
+                            parameters.put("allow-new-uid", allow_new_uid);
                             parameters.put("bwlimit", bwlimit);
                             parameters.put("delete", delete);
                             parameters.put("online", online);
@@ -14107,15 +16270,21 @@ public class PveClient extends PveClientBase {
                                 /**
                                  * Rollback VM state to specified snapshot.
                                  * 
-                                 * @param start Whether the VM should get started after rolling back
-                                 *              successfully. (Note: VMs will be automatically started if the
-                                 *              snapshot includes RAM.)
+                                 * @param start               Whether the VM should get started after rolling
+                                 *                            back successfully. (Note: VMs will be
+                                 *                            automatically started if the snapshot includes
+                                 *                            RAM.)
+                                 * @param sync_time_on_resume Override the 'sync-time-on-resume' setting from
+                                 *                            the VM's guest agent (QGA) config for this
+                                 *                            rollback only. Controls whether the guest's clock
+                                 *                            is synchronized after the RAM state is restored.
                                  * @return Result
                                  */
 
-                                public Result rollback(Boolean start) {
+                                public Result rollback(Boolean start, Boolean sync_time_on_resume) {
                                     Map<String, Object> parameters = new HashMap<>();
                                     parameters.put("start", start);
+                                    parameters.put("sync-time-on-resume", sync_time_on_resume);
                                     return client.create("/nodes/" + this.node + "/qemu/" + this.vmid + "/snapshot/"
                                             + this.snapname + "/rollback", parameters);
                                 }
@@ -14425,275 +16594,286 @@ public class PveClient extends PveClientBase {
                 /**
                  * Create or restore a virtual machine.
                  * 
-                 * @param vmid                   The (unique) ID of the VM.
-                 * @param acpi                   Enable/disable ACPI.
-                 * @param affinity               List of host cores used to execute guest
-                 *                               processes, for example: 0,5,8-11
-                 * @param agent                  Enable/disable communication with the QEMU
-                 *                               Guest Agent and its properties.
-                 * @param allow_ksm              Allow memory pages of this guest to be merged
-                 *                               via KSM (Kernel Samepage Merging).
-                 * @param amd_sev                Secure Encrypted Virtualization (SEV) features
-                 *                               by AMD CPUs
-                 * @param arch                   Virtual processor architecture. Defaults to the
-                 *                               host architecture.
-                 *                               Enum: x86_64,aarch64
-                 * @param archive                The backup archive. Either the file system path
-                 *                               to a .tar or .vma file (use '-' to pipe data
-                 *                               from stdin) or a proxmox storage backup volume
-                 *                               identifier.
-                 * @param args                   Arbitrary arguments passed to kvm.
-                 * @param audio0                 Configure a audio device, useful in combination
-                 *                               with QXL/Spice.
-                 * @param autostart              Automatic restart after crash (currently
-                 *                               ignored).
-                 * @param balloon                Amount of target RAM for the VM in MiB. The
-                 *                               balloon driver is enabled by default, unless it
-                 *                               is explicitly disabled by setting the value to
-                 *                               zero.
-                 * @param bios                   Select BIOS implementation.
-                 *                               Enum: seabios,ovmf
-                 * @param boot                   Specify guest boot order. Use the 'order='
-                 *                               sub-property as usage with no key or 'legacy='
-                 *                               is deprecated.
-                 * @param bootdisk               Enable booting from specified disk. Deprecated:
-                 *                               Use 'boot: order=foo;bar' instead.
-                 * @param bwlimit                Override I/O bandwidth limit (in KiB/s).
-                 * @param cdrom                  This is an alias for option -ide2
-                 * @param cicustom               cloud-init: Specify custom files to replace the
-                 *                               automatically generated ones at start.
-                 * @param cipassword             cloud-init: Password to assign the user. Using
-                 *                               this is generally not recommended. Use ssh keys
-                 *                               instead. Also note that older cloud-init
-                 *                               versions do not support hashed passwords.
-                 * @param citype                 Specifies the cloud-init configuration format.
-                 *                               The default depends on the configured operating
-                 *                               system type (`ostype`. We use the `nocloud`
-                 *                               format for Linux, and `configdrive2` for
-                 *                               windows.
-                 *                               Enum: configdrive2,nocloud,opennebula
-                 * @param ciupgrade              cloud-init: do an automatic package upgrade
-                 *                               after the first boot.
-                 * @param ciuser                 cloud-init: User name to change ssh keys and
-                 *                               password for instead of the image's configured
-                 *                               default user.
-                 * @param cores                  The number of cores per socket.
-                 * @param cpu                    Emulated CPU type.
-                 * @param cpulimit               Limit of CPU usage.
-                 * @param cpuunits               CPU weight for a VM, will be clamped to [1,
-                 *                               10000] in cgroup v2.
-                 * @param description            Description for the VM. Shown in the
-                 *                               web-interface VM's summary. This is saved as
-                 *                               comment inside the configuration file.
-                 * @param efidisk0               Configure a disk for storing EFI vars. Use the
-                 *                               special syntax STORAGE_ID:SIZE_IN_GiB to
-                 *                               allocate a new volume. Note that SIZE_IN_GiB is
-                 *                               ignored here and that the default EFI vars are
-                 *                               copied to the volume instead. Use STORAGE_ID:0
-                 *                               and the 'import-from' parameter to import from
-                 *                               an existing volume.
-                 * @param force                  Allow to overwrite existing VM.
-                 * @param freeze                 Freeze CPU at startup (use 'c' monitor command
-                 *                               to start execution).
-                 * @param ha_managed             Add the VM as a HA resource after it was
-                 *                               created.
-                 * @param hookscript             Script that will be executed during various
-                 *                               steps in the vms lifetime.
-                 * @param hostpciN               Map host PCI devices into guest.
-                 * @param hotplug                Selectively enable hotplug features. This is a
-                 *                               comma separated list of hotplug features:
-                 *                               'network', 'disk', 'cpu', 'memory', 'usb' and
-                 *                               'cloudinit'. Use '0' to disable hotplug
-                 *                               completely. Using '1' as value is an alias for
-                 *                               the default `network,disk,usb`. USB hotplugging
-                 *                               is possible for guests with machine version
-                 *                               &gt;= 7.1 and ostype l26 or windows &gt; 7.
-                 * @param hugepages              Enables hugepages memory. Sets the size of
-                 *                               hugepages in MiB. If the value is set to 'any'
-                 *                               then 1 GiB hugepages will be used if possible,
-                 *                               otherwise the size will fall back to 2 MiB.
-                 *                               Enum: any,2,1024
-                 * @param ideN                   Use volume as IDE hard disk or CD-ROM (n is 0
-                 *                               to 3). Use the special syntax
-                 *                               STORAGE_ID:SIZE_IN_GiB to allocate a new
-                 *                               volume. Use STORAGE_ID:0 and the 'import-from'
-                 *                               parameter to import from an existing volume.
-                 * @param import_working_storage A file-based storage with 'images' content-type
-                 *                               enabled, which is used as an intermediary
-                 *                               extraction storage during import. Defaults to
-                 *                               the source storage.
-                 * @param intel_tdx              Trusted Domain Extension (TDX) features by
-                 *                               Intel CPUs
-                 * @param ipconfigN              cloud-init: Specify IP addresses and gateways
-                 *                               for the corresponding interface. IP addresses
-                 *                               use CIDR notation, gateways are optional but
-                 *                               need an IP of the same type specified. The
-                 *                               special string 'dhcp' can be used for IP
-                 *                               addresses to use DHCP, in which case no
-                 *                               explicit gateway should be provided. For IPv6
-                 *                               the special string 'auto' can be used to use
-                 *                               stateless autoconfiguration. This requires
-                 *                               cloud-init 19.4 or newer. If cloud-init is
-                 *                               enabled and neither an IPv4 nor an IPv6 address
-                 *                               is specified, it defaults to using dhcp on
-                 *                               IPv4.
-                 * @param ivshmem                Inter-VM shared memory. Useful for direct
-                 *                               communication between VMs, or to the host.
-                 * @param keephugepages          Use together with hugepages. If enabled,
-                 *                               hugepages will not not be deleted after VM
-                 *                               shutdown and can be used for subsequent starts.
-                 * @param keyboard               Keyboard layout for VNC server. This option is
-                 *                               generally not required and is often better
-                 *                               handled from within the guest OS.
-                 *                               Enum:
-                 *                               de,de-ch,da,en-gb,en-us,es,fi,fr,fr-be,fr-ca,fr-ch,hu,is,it,ja,lt,mk,nl,no,pl,pt,pt-br,sv,sl,tr
-                 * @param kvm                    Enable/disable KVM hardware virtualization.
-                 * @param live_restore           Start the VM immediately while importing or
-                 *                               restoring in the background.
-                 * @param localtime              Set the real time clock (RTC) to local time.
-                 *                               This is enabled by default if the `ostype`
-                 *                               indicates a Microsoft Windows OS.
-                 * @param lock_                  Lock/unlock the VM.
-                 *                               Enum:
-                 *                               backup,clone,create,migrate,rollback,snapshot,snapshot-delete,suspending,suspended
-                 * @param machine                Specify the QEMU machine.
-                 * @param memory                 Memory properties.
-                 * @param migrate_downtime       Set maximum tolerated downtime (in seconds) for
-                 *                               migrations. Should the migration not be able to
-                 *                               converge in the very end, because too much
-                 *                               newly dirtied RAM needs to be transferred, the
-                 *                               limit will be increased automatically
-                 *                               step-by-step until migration can converge. Will
-                 *                               be capped to 2000 seconds (maximum in QEMU).
-                 * @param migrate_speed          Set maximum speed (in MB/s) for migrations.
-                 *                               Value 0 is no limit.
-                 * @param name                   Set a name for the VM. Only used on the
-                 *                               configuration web interface.
-                 * @param nameserver             cloud-init: Sets DNS server IP address for a
-                 *                               container. Create will automatically use the
-                 *                               setting from the host if neither searchdomain
-                 *                               nor nameserver are set.
-                 * @param netN                   Specify network devices.
-                 * @param numa                   Enable/disable NUMA.
-                 * @param numaN                  NUMA topology.
-                 * @param onboot                 Specifies whether a VM will be started during
-                 *                               system bootup.
-                 * @param ostype                 Specify guest operating system.
-                 *                               Enum:
-                 *                               other,wxp,w2k,w2k3,w2k8,wvista,win7,win8,win10,win11,l24,l26,solaris
-                 * @param parallelN              Map host parallel devices (n is 0 to 2).
-                 * @param pool                   Add the VM to the specified pool.
-                 * @param protection             Sets the protection flag of the VM. This will
-                 *                               disable the remove VM and remove disk
-                 *                               operations.
-                 * @param reboot                 Allow reboot. If set to '0' the VM exit on
-                 *                               reboot.
-                 * @param rng0                   Configure a VirtIO-based Random Number
-                 *                               Generator.
-                 * @param sataN                  Use volume as SATA hard disk or CD-ROM (n is 0
-                 *                               to 5). Use the special syntax
-                 *                               STORAGE_ID:SIZE_IN_GiB to allocate a new
-                 *                               volume. Use STORAGE_ID:0 and the 'import-from'
-                 *                               parameter to import from an existing volume.
-                 * @param scsiN                  Use volume as SCSI hard disk or CD-ROM (n is 0
-                 *                               to 30). Use the special syntax
-                 *                               STORAGE_ID:SIZE_IN_GiB to allocate a new
-                 *                               volume. Use STORAGE_ID:0 and the 'import-from'
-                 *                               parameter to import from an existing volume.
-                 * @param scsihw                 SCSI controller model
-                 *                               Enum:
-                 *                               lsi,lsi53c810,virtio-scsi-pci,virtio-scsi-single,megasas,pvscsi
-                 * @param searchdomain           cloud-init: Sets DNS search domains for a
-                 *                               container. Create will automatically use the
-                 *                               setting from the host if neither searchdomain
-                 *                               nor nameserver are set.
-                 * @param serialN                Create a serial device inside the VM (n is 0 to
-                 *                               3)
-                 * @param shares                 Amount of memory shares for auto-ballooning.
-                 *                               The larger the number is, the more memory this
-                 *                               VM gets. Number is relative to weights of all
-                 *                               other running VMs. Using zero disables
-                 *                               auto-ballooning. Auto-ballooning is done by
-                 *                               pvestatd.
-                 * @param smbios1                Specify SMBIOS type 1 fields.
-                 * @param smp                    The number of CPUs. Please use option -sockets
-                 *                               instead.
-                 * @param sockets                The number of CPU sockets.
-                 * @param spice_enhancements     Configure additional enhancements for SPICE.
-                 * @param sshkeys                cloud-init: Setup public SSH keys (one key per
-                 *                               line, OpenSSH format).
-                 * @param start                  Start VM after it was created successfully.
-                 * @param startdate              Set the initial date of the real time clock.
-                 *                               Valid format for date are:'now' or
-                 *                               '2006-06-17T16:01:21' or '2006-06-17'.
-                 * @param startup                Startup and shutdown behavior. Order is a
-                 *                               non-negative number defining the general
-                 *                               startup order. Shutdown in done with reverse
-                 *                               ordering. Additionally you can set the 'up' or
-                 *                               'down' delay in seconds, which specifies a
-                 *                               delay to wait before the next VM is started or
-                 *                               stopped.
-                 * @param storage                Default storage.
-                 * @param tablet                 Enable/disable the USB tablet device.
-                 * @param tags                   Tags of the VM. This is only meta information.
-                 * @param tdf                    Enable/disable time drift fix.
-                 * @param template               Enable/disable Template.
-                 * @param tpmstate0              Configure a Disk for storing TPM state. The
-                 *                               format is fixed to 'raw'. Use the special
-                 *                               syntax STORAGE_ID:SIZE_IN_GiB to allocate a new
-                 *                               volume. Note that SIZE_IN_GiB is ignored here
-                 *                               and 4 MiB will be used instead. Use
-                 *                               STORAGE_ID:0 and the 'import-from' parameter to
-                 *                               import from an existing volume.
-                 * @param unique                 Assign a unique random ethernet address.
-                 * @param unusedN                Reference to unused volumes. This is used
-                 *                               internally, and should not be modified
-                 *                               manually.
-                 * @param usbN                   Configure an USB device (n is 0 to 4, for
-                 *                               machine version &gt;= 7.1 and ostype l26 or
-                 *                               windows &gt; 7, n can be up to 14).
-                 * @param vcpus                  Number of hotplugged vcpus.
-                 * @param vga                    Configure the VGA hardware.
-                 * @param virtioN                Use volume as VIRTIO hard disk (n is 0 to 15).
-                 *                               Use the special syntax STORAGE_ID:SIZE_IN_GiB
-                 *                               to allocate a new volume. Use STORAGE_ID:0 and
-                 *                               the 'import-from' parameter to import from an
-                 *                               existing volume.
-                 * @param virtiofsN              Configuration for sharing a directory between
-                 *                               host and guest using Virtio-fs.
-                 * @param vmgenid                Set VM Generation ID. Use '1' to autogenerate
-                 *                               on create or update, pass '0' to disable
-                 *                               explicitly.
-                 * @param vmstatestorage         Default storage for VM state volumes/files.
-                 * @param watchdog               Create a virtual hardware watchdog device.
+                 * @param vmid                    The (unique) ID of the VM.
+                 * @param acpi                    Enable/disable ACPI.
+                 * @param affinity                List of host cores used to execute guest
+                 *                                processes, for example: 0,5,8-11
+                 * @param agent                   Enable/disable communication with the QEMU
+                 *                                Guest Agent and its properties.
+                 * @param allow_identity_mismatch Allow overwriting an existing guest with a
+                 *                                backup of another guest, as detected by a
+                 *                                different 'uid' in 'meta'. The guest then
+                 *                                keeps its own uid. Not needed to restore a
+                 *                                backup again over a guest that an unfinished
+                 *                                restore of that backup left behind.
+                 * @param allow_ksm               Allow memory pages of this guest to be merged
+                 *                                via KSM (Kernel Samepage Merging).
+                 * @param amd_sev                 Secure Encrypted Virtualization (SEV) features
+                 *                                by AMD CPUs
+                 * @param arch                    Virtual processor architecture. Defaults to
+                 *                                the host architecture.
+                 *                                Enum: x86_64,aarch64
+                 * @param archive                 The backup archive. Either the file system
+                 *                                path to a .tar or .vma file (use '-' to pipe
+                 *                                data from stdin) or a proxmox storage backup
+                 *                                volume identifier.
+                 * @param args                    Arbitrary arguments passed to kvm.
+                 * @param audio0                  Configure a audio device, useful in
+                 *                                combination with QXL/Spice.
+                 * @param autostart               Automatic restart after crash (currently
+                 *                                ignored).
+                 * @param balloon                 Amount of target RAM for the VM in MiB. The
+                 *                                balloon driver is enabled by default, unless
+                 *                                it is explicitly disabled by setting the value
+                 *                                to zero.
+                 * @param bios                    Select BIOS implementation.
+                 *                                Enum: seabios,ovmf
+                 * @param boot                    Specify guest boot order. Use the 'order='
+                 *                                sub-property as usage with no key or 'legacy='
+                 *                                is deprecated.
+                 * @param bootdisk                Enable booting from specified disk.
+                 *                                Deprecated: Use 'boot: order=foo;bar' instead.
+                 * @param bwlimit                 Override I/O bandwidth limit (in KiB/s).
+                 * @param cdrom                   This is an alias for option -ide2
+                 * @param cicustom                cloud-init: Specify custom files to replace
+                 *                                the automatically generated ones at start.
+                 * @param cipassword              cloud-init: Password to assign the user. Using
+                 *                                this is generally not recommended. Use ssh
+                 *                                keys instead. Also note that older cloud-init
+                 *                                versions do not support hashed passwords.
+                 * @param citype                  Specifies the cloud-init configuration format.
+                 *                                The default depends on the configured
+                 *                                operating system type (`ostype`. We use the
+                 *                                `nocloud` format for Linux, and `configdrive2`
+                 *                                for windows.
+                 *                                Enum: configdrive2,nocloud,opennebula
+                 * @param ciupgrade               cloud-init: do an automatic package upgrade
+                 *                                after the first boot.
+                 * @param ciuser                  cloud-init: User name to change ssh keys and
+                 *                                password for instead of the image's configured
+                 *                                default user.
+                 * @param cores                   The number of cores per socket.
+                 * @param cpu                     Emulated CPU type.
+                 * @param cpulimit                Limit of CPU usage.
+                 * @param cpuunits                CPU weight for a VM, will be clamped to [1,
+                 *                                10000] in cgroup v2.
+                 * @param description             Description for the VM. Shown in the
+                 *                                web-interface VM's summary. This is saved as
+                 *                                comment inside the configuration file.
+                 * @param efidisk0                Configure a disk for storing EFI vars. Use the
+                 *                                special syntax STORAGE_ID:SIZE_IN_GiB to
+                 *                                allocate a new volume. Note that SIZE_IN_GiB
+                 *                                is ignored here and that the default EFI vars
+                 *                                are copied to the volume instead. Use
+                 *                                STORAGE_ID:0 and the 'import-from' parameter
+                 *                                to import from an existing volume.
+                 * @param force                   Allow to overwrite existing VM.
+                 * @param freeze                  Freeze CPU at startup (use 'c' monitor command
+                 *                                to start execution).
+                 * @param ha_managed              Add the VM as a HA resource after it was
+                 *                                created.
+                 * @param hookscript              Script that will be executed during various
+                 *                                steps in the vms lifetime.
+                 * @param hostpciN                Map host PCI devices into guest.
+                 * @param hotplug                 Selectively enable hotplug features. This is a
+                 *                                comma separated list of hotplug features:
+                 *                                'network', 'disk', 'cpu', 'memory', 'usb' and
+                 *                                'cloudinit'. Use '0' to disable hotplug
+                 *                                completely. Using '1' as value is an alias for
+                 *                                the default `network,disk,usb`. USB
+                 *                                hotplugging is possible for guests with
+                 *                                machine version &gt;= 7.1 and ostype l26 or
+                 *                                windows &gt; 7.
+                 * @param hugepages               Enables hugepages memory. Sets the size of
+                 *                                hugepages in MiB. If the value is set to 'any'
+                 *                                then 1 GiB hugepages will be used if possible,
+                 *                                otherwise the size will fall back to 2 MiB.
+                 *                                Enum: any,2,1024
+                 * @param ideN                    Use volume as IDE hard disk or CD-ROM (n is 0
+                 *                                to 3). Use the special syntax
+                 *                                STORAGE_ID:SIZE_IN_GiB to allocate a new
+                 *                                volume. Use STORAGE_ID:0 and the 'import-from'
+                 *                                parameter to import from an existing volume.
+                 * @param import_working_storage  A file-based storage with 'images'
+                 *                                content-type enabled, which is used as an
+                 *                                intermediary extraction storage during import.
+                 *                                Defaults to the source storage.
+                 * @param intel_tdx               Trusted Domain Extension (TDX) features by
+                 *                                Intel CPUs
+                 * @param ipconfigN               cloud-init: Specify IP addresses and gateways
+                 *                                for the corresponding interface. IP addresses
+                 *                                use CIDR notation, gateways are optional but
+                 *                                need an IP of the same type specified. The
+                 *                                special string 'dhcp' can be used for IP
+                 *                                addresses to use DHCP, in which case no
+                 *                                explicit gateway should be provided. For IPv6
+                 *                                the special string 'auto' can be used to use
+                 *                                stateless autoconfiguration. This requires
+                 *                                cloud-init 19.4 or newer. If cloud-init is
+                 *                                enabled and neither an IPv4 nor an IPv6
+                 *                                address is specified, it defaults to using
+                 *                                dhcp on IPv4.
+                 * @param ivshmem                 Inter-VM shared memory. Useful for direct
+                 *                                communication between VMs, or to the host.
+                 * @param keephugepages           Use together with hugepages. If enabled,
+                 *                                hugepages will not not be deleted after VM
+                 *                                shutdown and can be used for subsequent
+                 *                                starts.
+                 * @param keyboard                Keyboard layout for VNC server. This option is
+                 *                                generally not required and is often better
+                 *                                handled from within the guest OS.
+                 *                                Enum:
+                 *                                de,de-ch,da,en-gb,en-us,es,fi,fr,fr-be,fr-ca,fr-ch,hu,is,it,ja,lt,mk,nl,no,pl,pt,pt-br,sv,sl,tr
+                 * @param kvm                     Enable/disable KVM hardware virtualization.
+                 * @param live_restore            Start the VM immediately while importing or
+                 *                                restoring in the background.
+                 * @param localtime               Set the real time clock (RTC) to local time.
+                 *                                This is enabled by default if the `ostype`
+                 *                                indicates a Microsoft Windows OS.
+                 * @param lock_                   Lock/unlock the VM.
+                 *                                Enum:
+                 *                                backup,clone,create,import,migrate,rollback,snapshot,snapshot-delete,suspending,suspended
+                 * @param machine                 Specify the QEMU machine.
+                 * @param memory                  Memory properties.
+                 * @param migrate_downtime        Set maximum tolerated downtime (in seconds)
+                 *                                for migrations. Should the migration not be
+                 *                                able to converge in the very end, because too
+                 *                                much newly dirtied RAM needs to be
+                 *                                transferred, the limit will be increased
+                 *                                automatically step-by-step until migration can
+                 *                                converge. Will be capped to 2000 seconds
+                 *                                (maximum in QEMU).
+                 * @param migrate_speed           Set maximum speed (in MB/s) for migrations.
+                 *                                Value 0 is no limit.
+                 * @param name                    Set a name for the VM. Only used on the
+                 *                                configuration web interface.
+                 * @param nameserver              cloud-init: Sets DNS server IP address for a
+                 *                                container. Create will automatically use the
+                 *                                setting from the host if neither searchdomain
+                 *                                nor nameserver are set.
+                 * @param netN                    Specify network devices.
+                 * @param numa                    Enable/disable NUMA.
+                 * @param numaN                   NUMA topology.
+                 * @param onboot                  Specifies whether a VM will be started during
+                 *                                system bootup.
+                 * @param ostype                  Specify guest operating system.
+                 *                                Enum:
+                 *                                other,wxp,w2k,w2k3,w2k8,wvista,win7,win8,win10,win11,l24,l26,solaris
+                 * @param parallelN               Map host parallel devices (n is 0 to 2).
+                 * @param pool                    Add the VM to the specified pool.
+                 * @param protection              Sets the protection flag of the VM. This will
+                 *                                disable the remove VM and remove disk
+                 *                                operations.
+                 * @param reboot                  Allow reboot. If set to '0' the VM exit on
+                 *                                reboot.
+                 * @param rng0                    Configure a VirtIO-based Random Number
+                 *                                Generator.
+                 * @param sataN                   Use volume as SATA hard disk or CD-ROM (n is 0
+                 *                                to 5). Use the special syntax
+                 *                                STORAGE_ID:SIZE_IN_GiB to allocate a new
+                 *                                volume. Use STORAGE_ID:0 and the 'import-from'
+                 *                                parameter to import from an existing volume.
+                 * @param scsiN                   Use volume as SCSI hard disk or CD-ROM (n is 0
+                 *                                to 30). Use the special syntax
+                 *                                STORAGE_ID:SIZE_IN_GiB to allocate a new
+                 *                                volume. Use STORAGE_ID:0 and the 'import-from'
+                 *                                parameter to import from an existing volume.
+                 * @param scsihw                  SCSI controller model
+                 *                                Enum:
+                 *                                lsi,lsi53c810,virtio-scsi-pci,virtio-scsi-single,megasas,pvscsi
+                 * @param searchdomain            cloud-init: Sets DNS search domains for a
+                 *                                container. Create will automatically use the
+                 *                                setting from the host if neither searchdomain
+                 *                                nor nameserver are set.
+                 * @param serialN                 Create a serial device inside the VM (n is 0
+                 *                                to 3)
+                 * @param shares                  Amount of memory shares for auto-ballooning.
+                 *                                The larger the number is, the more memory this
+                 *                                VM gets. Number is relative to weights of all
+                 *                                other running VMs. Using zero disables
+                 *                                auto-ballooning. Auto-ballooning is done by
+                 *                                pvestatd.
+                 * @param smbios1                 Specify SMBIOS type 1 fields.
+                 * @param smp                     The number of CPUs. Please use option -sockets
+                 *                                instead.
+                 * @param sockets                 The number of CPU sockets.
+                 * @param spice_enhancements      Configure additional enhancements for SPICE.
+                 * @param sshkeys                 cloud-init: Setup public SSH keys (one key per
+                 *                                line, OpenSSH format).
+                 * @param start                   Start VM after it was created successfully.
+                 * @param startdate               Set the initial date of the real time clock.
+                 *                                Valid format for date are:'now' or
+                 *                                '2006-06-17T16:01:21' or '2006-06-17'.
+                 * @param startup                 Startup and shutdown behavior. Order is a
+                 *                                non-negative number defining the general
+                 *                                startup order. Shutdown in done with reverse
+                 *                                ordering. Additionally you can set the 'up' or
+                 *                                'down' delay in seconds, which specifies a
+                 *                                delay to wait before the next VM is started or
+                 *                                stopped.
+                 * @param storage                 Default storage.
+                 * @param tablet                  Enable/disable the USB tablet device.
+                 * @param tags                    Tags of the VM. This is only meta information.
+                 * @param tdf                     Enable/disable time drift fix.
+                 * @param template                Enable/disable Template.
+                 * @param tpmstate0               Configure a Disk for storing TPM state. The
+                 *                                format is fixed to 'raw'. Use the special
+                 *                                syntax STORAGE_ID:SIZE_IN_GiB to allocate a
+                 *                                new volume. Note that SIZE_IN_GiB is ignored
+                 *                                here and 4 MiB will be used instead. Use
+                 *                                STORAGE_ID:0 and the 'import-from' parameter
+                 *                                to import from an existing volume.
+                 * @param unique                  Assign a unique random ethernet address and do
+                 *                                not adopt the guest uid of the backup.
+                 * @param unusedN                 Reference to unused volumes. This is used
+                 *                                internally, and should not be modified
+                 *                                manually.
+                 * @param usbN                    Configure an USB device (n is 0 to 4, for
+                 *                                machine version &gt;= 7.1 and ostype l26 or
+                 *                                windows &gt; 7, n can be up to 14).
+                 * @param vcpus                   Number of hotplugged vcpus.
+                 * @param vga                     Configure the VGA hardware.
+                 * @param virtioN                 Use volume as VIRTIO hard disk (n is 0 to 15).
+                 *                                Use the special syntax STORAGE_ID:SIZE_IN_GiB
+                 *                                to allocate a new volume. Use STORAGE_ID:0 and
+                 *                                the 'import-from' parameter to import from an
+                 *                                existing volume.
+                 * @param virtiofsN               Configuration for sharing a directory between
+                 *                                host and guest using Virtio-fs.
+                 * @param vmgenid                 Set VM Generation ID. Use '1' to autogenerate
+                 *                                on create or update, pass '0' to disable
+                 *                                explicitly.
+                 * @param vmstatestorage          Default storage for VM state volumes/files.
+                 * @param watchdog                Create a virtual hardware watchdog device.
                  * @return Result
                  */
 
-                public Result createVm(int vmid, Boolean acpi, String affinity, String agent, Boolean allow_ksm,
-                        String amd_sev, String arch, String archive, String args, String audio0, Boolean autostart,
-                        Integer balloon, String bios, String boot, String bootdisk, Integer bwlimit, String cdrom,
-                        String cicustom, String cipassword, String citype, Boolean ciupgrade, String ciuser,
-                        Integer cores, String cpu, Float cpulimit, Integer cpuunits, String description,
-                        String efidisk0, Boolean force, Boolean freeze, Boolean ha_managed, String hookscript,
-                        Map<Integer, String> hostpciN, String hotplug, String hugepages, Map<Integer, String> ideN,
-                        String import_working_storage, String intel_tdx, Map<Integer, String> ipconfigN, String ivshmem,
-                        Boolean keephugepages, String keyboard, Boolean kvm, Boolean live_restore, Boolean localtime,
-                        String lock_, String machine, String memory, Float migrate_downtime, Integer migrate_speed,
-                        String name, String nameserver, Map<Integer, String> netN, Boolean numa,
-                        Map<Integer, String> numaN, Boolean onboot, String ostype, Map<Integer, String> parallelN,
-                        String pool, Boolean protection, Boolean reboot, String rng0, Map<Integer, String> sataN,
-                        Map<Integer, String> scsiN, String scsihw, String searchdomain, Map<Integer, String> serialN,
-                        Integer shares, String smbios1, Integer smp, Integer sockets, String spice_enhancements,
-                        String sshkeys, Boolean start, String startdate, String startup, String storage, Boolean tablet,
-                        String tags, Boolean tdf, Boolean template, String tpmstate0, Boolean unique,
-                        Map<Integer, String> unusedN, Map<Integer, String> usbN, Integer vcpus, String vga,
-                        Map<Integer, String> virtioN, Map<Integer, String> virtiofsN, String vmgenid,
-                        String vmstatestorage, String watchdog) {
+                public Result createVm(int vmid, Boolean acpi, String affinity, String agent,
+                        Boolean allow_identity_mismatch, Boolean allow_ksm, String amd_sev, String arch, String archive,
+                        String args, String audio0, Boolean autostart, Integer balloon, String bios, String boot,
+                        String bootdisk, Integer bwlimit, String cdrom, String cicustom, String cipassword,
+                        String citype, Boolean ciupgrade, String ciuser, Integer cores, String cpu, Float cpulimit,
+                        Integer cpuunits, String description, String efidisk0, Boolean force, Boolean freeze,
+                        Boolean ha_managed, String hookscript, Map<Integer, String> hostpciN, String hotplug,
+                        String hugepages, Map<Integer, String> ideN, String import_working_storage, String intel_tdx,
+                        Map<Integer, String> ipconfigN, String ivshmem, Boolean keephugepages, String keyboard,
+                        Boolean kvm, Boolean live_restore, Boolean localtime, String lock_, String machine,
+                        String memory, Float migrate_downtime, Integer migrate_speed, String name, String nameserver,
+                        Map<Integer, String> netN, Boolean numa, Map<Integer, String> numaN, Boolean onboot,
+                        String ostype, Map<Integer, String> parallelN, String pool, Boolean protection, Boolean reboot,
+                        String rng0, Map<Integer, String> sataN, Map<Integer, String> scsiN, String scsihw,
+                        String searchdomain, Map<Integer, String> serialN, Integer shares, String smbios1, Integer smp,
+                        Integer sockets, String spice_enhancements, String sshkeys, Boolean start, String startdate,
+                        String startup, String storage, Boolean tablet, String tags, Boolean tdf, Boolean template,
+                        String tpmstate0, Boolean unique, Map<Integer, String> unusedN, Map<Integer, String> usbN,
+                        Integer vcpus, String vga, Map<Integer, String> virtioN, Map<Integer, String> virtiofsN,
+                        String vmgenid, String vmstatestorage, String watchdog) {
                     Map<String, Object> parameters = new HashMap<>();
                     parameters.put("vmid", vmid);
                     parameters.put("acpi", acpi);
                     parameters.put("affinity", affinity);
                     parameters.put("agent", agent);
+                    parameters.put("allow-identity-mismatch", allow_identity_mismatch);
                     parameters.put("allow-ksm", allow_ksm);
                     parameters.put("amd-sev", amd_sev);
                     parameters.put("arch", arch);
@@ -15040,7 +17220,8 @@ public class PveClient extends PveClientBase {
                          * @param memory       Amount of RAM for the container in MB.
                          * @param mpN          Use volume as container mount point. Use the special
                          *                     syntax STORAGE_ID:SIZE_IN_GiB to allocate a new volume.
-                         * @param nameserver   Sets DNS server IP address for a container. Create will
+                         * @param nameserver   Comma-separated list of IP addresses. Sets the addresses
+                         *                     of the DNS servers of the container. Create will
                          *                     automatically use the setting from the host if you
                          *                     neither set searchdomain nor nameserver.
                          * @param netN         Specifies network interfaces for the container.
@@ -16052,15 +18233,12 @@ public class PveClient extends PveClientBase {
                                 /**
                                  * Update IP or Network alias.
                                  * 
-                                 * @param cidr Network/IP specification in CIDR format.
                                  * @return Result
                                  */
 
-                                public Result updateAlias(String cidr) {
-                                    Map<String, Object> parameters = new HashMap<>();
-                                    parameters.put("cidr", cidr);
+                                public Result updateAlias() {
                                     return client.set("/nodes/" + this.node + "/lxc/" + this.vmid + "/firewall/aliases/"
-                                            + this.name + "", parameters);
+                                            + this.name + "", null);
                                 }
 
                             }
@@ -16780,6 +18958,9 @@ public class PveClient extends PveClientBase {
                          *                        a single storage ID maps all source storages to that
                          *                        storage. Providing the special value '1' will map each
                          *                        source storage to itself.
+                         * @param allow_new_uid   Allow the migration if another guest in the target
+                         *                        cluster already has the uid of this guest. The
+                         *                        migrated guest then gets a new uid.
                          * @param bwlimit         Override I/O bandwidth limit (in KiB/s).
                          * @param delete          Delete the original CT and related data after
                          *                        successful migration. By default the original CT is
@@ -16792,12 +18973,13 @@ public class PveClient extends PveClientBase {
                          */
 
                         public Result remoteMigrateVm(String target_bridge, String target_endpoint,
-                                String target_storage, Float bwlimit, Boolean delete, Boolean online, Boolean restart,
-                                Integer target_vmid, Integer timeout) {
+                                String target_storage, Boolean allow_new_uid, Float bwlimit, Boolean delete,
+                                Boolean online, Boolean restart, Integer target_vmid, Integer timeout) {
                             Map<String, Object> parameters = new HashMap<>();
                             parameters.put("target-bridge", target_bridge);
                             parameters.put("target-endpoint", target_endpoint);
                             parameters.put("target-storage", target_storage);
+                            parameters.put("allow-new-uid", allow_new_uid);
                             parameters.put("bwlimit", bwlimit);
                             parameters.put("delete", delete);
                             parameters.put("online", online);
@@ -16873,25 +19055,32 @@ public class PveClient extends PveClientBase {
                         /**
                          * Migrate the container to another node. Creates a new migration task.
                          * 
-                         * @param target         Target node.
-                         * @param bwlimit        Override I/O bandwidth limit (in KiB/s).
-                         * @param online         Use online/live migration.
-                         * @param restart        Use restart migration
-                         * @param target_storage Mapping from source to target storages. Providing only
-                         *                       a single storage ID maps all source storages to that
-                         *                       storage. Providing the special value '1' will map each
-                         *                       source storage to itself.
-                         * @param timeout        Timeout in seconds for shutdown for restart migration
+                         * @param target            Target node.
+                         * @param bwlimit           Override I/O bandwidth limit (in KiB/s).
+                         * @param online            Use online/live migration.
+                         * @param restart           Use restart migration
+                         * @param skip_config_check For intra-cluster migration. Skip checking if the
+                         *                          configuration can be parsed successfully by the
+                         *                          target. Using this flag can lead to dropped or
+                         *                          ignored configuration options if the target is too
+                         *                          old to parse them.
+                         * @param target_storage    Mapping from source to target storages. Providing
+                         *                          only a single storage ID maps all source storages to
+                         *                          that storage. Providing the special value '1' will
+                         *                          map each source storage to itself.
+                         * @param timeout           Timeout in seconds for shutdown for restart
+                         *                          migration
                          * @return Result
                          */
 
                         public Result migrateVm(String target, Float bwlimit, Boolean online, Boolean restart,
-                                String target_storage, Integer timeout) {
+                                Boolean skip_config_check, String target_storage, Integer timeout) {
                             Map<String, Object> parameters = new HashMap<>();
                             parameters.put("target", target);
                             parameters.put("bwlimit", bwlimit);
                             parameters.put("online", online);
                             parameters.put("restart", restart);
+                            parameters.put("skip-config-check", skip_config_check);
                             parameters.put("target-storage", target_storage);
                             parameters.put("timeout", timeout);
                             return client.create("/nodes/" + this.node + "/lxc/" + this.vmid + "/migrate", parameters);
@@ -17335,114 +19524,132 @@ public class PveClient extends PveClientBase {
                 /**
                  * Create or restore a container.
                  * 
-                 * @param ostemplate           The OS template or backup file.
-                 * @param vmid                 The (unique) ID of the VM.
-                 * @param arch                 OS architecture type.
-                 *                             Enum: amd64,i386,arm64,armhf,riscv32,riscv64
-                 * @param bwlimit              Override I/O bandwidth limit (in KiB/s).
-                 * @param cmode                Console mode. By default, the console command
-                 *                             tries to open a connection to one of the
-                 *                             available tty devices. By setting cmode to
-                 *                             'console' it tries to attach to /dev/console
-                 *                             instead. If you set cmode to 'shell', it simply
-                 *                             invokes a shell inside the container (no login).
-                 *                             Enum: shell,console,tty
-                 * @param console              Attach a console device (/dev/console) to the
-                 *                             container.
-                 * @param cores                The number of cores assigned to the container. A
-                 *                             container can use all available cores by default.
-                 * @param cpulimit             Limit of CPU usage. NOTE: If the computer has 2
-                 *                             CPUs, it has a total of '2' CPU time. Value '0'
-                 *                             indicates no CPU limit.
-                 * @param cpuunits             CPU weight for a container, will be clamped to
-                 *                             [1, 10000] in cgroup v2.
-                 * @param debug                Try to be more verbose. For now this only enables
-                 *                             debug log-level on start.
-                 * @param description          Description for the Container. Shown in the
-                 *                             web-interface CT's summary. This is saved as
-                 *                             comment inside the configuration file.
-                 * @param devN                 Device to pass through to the container
-                 * @param entrypoint           Command to run as init, optionally with
-                 *                             arguments; may start with an absolute path,
-                 *                             relative path, or a binary in $PATH.
-                 * @param env                  The container runtime environment as
-                 *                             NUL-separated list. Replaces any
-                 *                             lxc.environment.runtime entries in the config.
-                 * @param features             Allow containers access to advanced features.
-                 * @param force                Allow to overwrite existing container.
-                 * @param ha_managed           Add the CT as a HA resource after it was created.
-                 * @param hookscript           Script that will be executed during various steps
-                 *                             in the containers lifetime.
-                 * @param hostname             Set a host name for the container.
-                 * @param ignore_unpack_errors Ignore errors when extracting the template.
-                 * @param lock_                Lock/unlock the container.
-                 *                             Enum:
-                 *                             backup,create,destroyed,disk,fstrim,migrate,mounted,rollback,snapshot,snapshot-delete
-                 * @param memory               Amount of RAM for the container in MB.
-                 * @param mpN                  Use volume as container mount point. Use the
-                 *                             special syntax STORAGE_ID:SIZE_IN_GiB to allocate
-                 *                             a new volume.
-                 * @param nameserver           Sets DNS server IP address for a container.
-                 *                             Create will automatically use the setting from
-                 *                             the host if you neither set searchdomain nor
-                 *                             nameserver.
-                 * @param netN                 Specifies network interfaces for the container.
-                 * @param onboot               Specifies whether a container will be started
-                 *                             during system bootup.
-                 * @param ostype               OS type. This is used to setup configuration
-                 *                             inside the container, and corresponds to lxc
-                 *                             setup scripts in
-                 *                             /usr/share/lxc/config/&lt;ostype&gt;.common.conf.
-                 *                             Value 'unmanaged' can be used to skip and OS
-                 *                             specific setup.
-                 *                             Enum:
-                 *                             debian,devuan,ubuntu,centos,fedora,opensuse,archlinux,alpine,gentoo,nixos,unmanaged
-                 * @param password             Sets root password inside container.
-                 * @param pool                 Add the VM to the specified pool.
-                 * @param protection           Sets the protection flag of the container. This
-                 *                             will prevent the CT or CT's disk remove/update
-                 *                             operation.
-                 * @param restore              Mark this as restore task.
-                 * @param rootfs               Use volume as container root.
-                 * @param searchdomain         Sets DNS search domains for a container. Create
-                 *                             will automatically use the setting from the host
-                 *                             if you neither set searchdomain nor nameserver.
-                 * @param ssh_public_keys      Setup public SSH keys (one key per line, OpenSSH
-                 *                             format).
-                 * @param start                Start the CT after its creation finished
-                 *                             successfully.
-                 * @param startup              Startup and shutdown behavior. Order is a
-                 *                             non-negative number defining the general startup
-                 *                             order. Shutdown in done with reverse ordering.
-                 *                             Additionally you can set the 'up' or 'down' delay
-                 *                             in seconds, which specifies a delay to wait
-                 *                             before the next VM is started or stopped.
-                 * @param storage              Default Storage.
-                 * @param swap                 Amount of SWAP for the container in MB.
-                 * @param tags                 Tags of the Container. This is only meta
-                 *                             information.
-                 * @param template             Enable/disable Template.
-                 * @param timezone             Time zone to use in the container. If option
-                 *                             isn't set, then nothing will be done. Can be set
-                 *                             to 'host' to match the host time zone, or an
-                 *                             arbitrary time zone option from
-                 *                             /usr/share/zoneinfo/zone.tab
-                 * @param tty                  Specify the number of tty available to the
-                 *                             container
-                 * @param unique               Assign a unique random ethernet address.
-                 * @param unprivileged         Makes the container run as unprivileged user. For
-                 *                             creation, the default is 1. For restore, the
-                 *                             default is the value from the backup. (Should not
-                 *                             be modified manually.)
-                 * @param unusedN              Reference to unused volumes. This is used
-                 *                             internally, and should not be modified manually.
+                 * @param ostemplate              The OS template or backup file.
+                 * @param vmid                    The (unique) ID of the VM.
+                 * @param allow_identity_mismatch Allow overwriting an existing guest with a
+                 *                                backup of another guest, as detected by a
+                 *                                different 'uid' in 'meta'. The guest then
+                 *                                keeps its own uid. Not needed to restore a
+                 *                                backup again over a guest that an unfinished
+                 *                                restore of that backup left behind. A restore
+                 *                                from standard input over a container that has
+                 *                                a uid always needs this option, as the backup
+                 *                                cannot be checked beforehand.
+                 * @param arch                    OS architecture type.
+                 *                                Enum: amd64,i386,arm64,armhf,riscv32,riscv64
+                 * @param bwlimit                 Override I/O bandwidth limit (in KiB/s).
+                 * @param cmode                   Console mode. By default, the console command
+                 *                                tries to open a connection to one of the
+                 *                                available tty devices. By setting cmode to
+                 *                                'console' it tries to attach to /dev/console
+                 *                                instead. If you set cmode to 'shell', it
+                 *                                simply invokes a shell inside the container
+                 *                                (no login).
+                 *                                Enum: shell,console,tty
+                 * @param console                 Attach a console device (/dev/console) to the
+                 *                                container.
+                 * @param cores                   The number of cores assigned to the container.
+                 *                                A container can use all available cores by
+                 *                                default.
+                 * @param cpulimit                Limit of CPU usage. NOTE: If the computer has
+                 *                                2 CPUs, it has a total of '2' CPU time. Value
+                 *                                '0' indicates no CPU limit.
+                 * @param cpuunits                CPU weight for a container, will be clamped to
+                 *                                [1, 10000] in cgroup v2.
+                 * @param debug                   Try to be more verbose. For now this only
+                 *                                enables debug log-level on start.
+                 * @param description             Description for the Container. Shown in the
+                 *                                web-interface CT's summary. This is saved as
+                 *                                comment inside the configuration file.
+                 * @param devN                    Device to pass through to the container
+                 * @param entrypoint              Command to run as init, optionally with
+                 *                                arguments; may start with an absolute path,
+                 *                                relative path, or a binary in $PATH.
+                 * @param env                     The container runtime environment as
+                 *                                NUL-separated list. Replaces any
+                 *                                lxc.environment.runtime entries in the config.
+                 * @param features                Allow containers access to advanced features.
+                 * @param force                   Allow to overwrite existing container.
+                 * @param ha_managed              Add the CT as a HA resource after it was
+                 *                                created.
+                 * @param hookscript              Script that will be executed during various
+                 *                                steps in the containers lifetime.
+                 * @param hostname                Set a host name for the container.
+                 * @param ignore_unpack_errors    Ignore errors when extracting the template.
+                 * @param lock_                   Lock/unlock the container.
+                 *                                Enum:
+                 *                                backup,create,destroyed,disk,fstrim,migrate,mounted,rollback,snapshot,snapshot-delete
+                 * @param memory                  Amount of RAM for the container in MB.
+                 * @param mpN                     Use volume as container mount point. Use the
+                 *                                special syntax STORAGE_ID:SIZE_IN_GiB to
+                 *                                allocate a new volume.
+                 * @param nameserver              Comma-separated list of IP addresses. Sets the
+                 *                                addresses of the DNS servers of the container.
+                 *                                Create will automatically use the setting from
+                 *                                the host if you neither set searchdomain nor
+                 *                                nameserver.
+                 * @param netN                    Specifies network interfaces for the
+                 *                                container.
+                 * @param onboot                  Specifies whether a container will be started
+                 *                                during system bootup.
+                 * @param ostype                  OS type. This is used to setup configuration
+                 *                                inside the container, and corresponds to lxc
+                 *                                setup scripts in
+                 *                                /usr/share/lxc/config/&lt;ostype&gt;.common.conf.
+                 *                                Value 'unmanaged' can be used to skip and OS
+                 *                                specific setup.
+                 *                                Enum:
+                 *                                debian,devuan,ubuntu,centos,fedora,opensuse,archlinux,alpine,gentoo,nixos,unmanaged
+                 * @param password                Sets root password inside container.
+                 * @param pool                    Add the VM to the specified pool.
+                 * @param protection              Sets the protection flag of the container.
+                 *                                This will prevent the CT or CT's disk
+                 *                                remove/update operation.
+                 * @param restore                 Mark this as restore task.
+                 * @param rootfs                  Use volume as container root.
+                 * @param searchdomain            Sets DNS search domains for a container.
+                 *                                Create will automatically use the setting from
+                 *                                the host if you neither set searchdomain nor
+                 *                                nameserver.
+                 * @param ssh_public_keys         Setup public SSH keys (one key per line,
+                 *                                OpenSSH format).
+                 * @param start                   Start the CT after its creation finished
+                 *                                successfully.
+                 * @param startup                 Startup and shutdown behavior. Order is a
+                 *                                non-negative number defining the general
+                 *                                startup order. Shutdown in done with reverse
+                 *                                ordering. Additionally you can set the 'up' or
+                 *                                'down' delay in seconds, which specifies a
+                 *                                delay to wait before the next VM is started or
+                 *                                stopped.
+                 * @param storage                 Default Storage.
+                 * @param swap                    Amount of SWAP for the container in MB.
+                 * @param tags                    Tags of the Container. This is only meta
+                 *                                information.
+                 * @param template                Enable/disable Template.
+                 * @param timezone                Time zone to use in the container. If option
+                 *                                isn't set, then nothing will be done. Can be
+                 *                                set to 'host' to match the host time zone, or
+                 *                                an arbitrary time zone option from
+                 *                                /usr/share/zoneinfo/zone.tab
+                 * @param tty                     Specify the number of tty available to the
+                 *                                container
+                 * @param unique                  Assign a unique random ethernet address and do
+                 *                                not adopt the guest uid of the backup.
+                 * @param unprivileged            Makes the container run as unprivileged user.
+                 *                                For creation, the default is 1. For restore,
+                 *                                the default is the value from the backup.
+                 *                                (Should not be modified manually.)
+                 * @param unusedN                 Reference to unused volumes. This is used
+                 *                                internally, and should not be modified
+                 *                                manually.
                  * @return Result
                  */
 
-                public Result createVm(String ostemplate, int vmid, String arch, Float bwlimit, String cmode,
-                        Boolean console, Integer cores, Float cpulimit, Integer cpuunits, Boolean debug,
-                        String description, Map<Integer, String> devN, String entrypoint, String env, String features,
-                        Boolean force, Boolean ha_managed, String hookscript, String hostname,
+                public Result createVm(String ostemplate, int vmid, Boolean allow_identity_mismatch, String arch,
+                        Float bwlimit, String cmode, Boolean console, Integer cores, Float cpulimit, Integer cpuunits,
+                        Boolean debug, String description, Map<Integer, String> devN, String entrypoint, String env,
+                        String features, Boolean force, Boolean ha_managed, String hookscript, String hostname,
                         Boolean ignore_unpack_errors, String lock_, Integer memory, Map<Integer, String> mpN,
                         String nameserver, Map<Integer, String> netN, Boolean onboot, String ostype, String password,
                         String pool, Boolean protection, Boolean restore, String rootfs, String searchdomain,
@@ -17452,6 +19659,7 @@ public class PveClient extends PveClientBase {
                     Map<String, Object> parameters = new HashMap<>();
                     parameters.put("ostemplate", ostemplate);
                     parameters.put("vmid", vmid);
+                    parameters.put("allow-identity-mismatch", allow_identity_mismatch);
                     parameters.put("arch", arch);
                     parameters.put("bwlimit", bwlimit);
                     parameters.put("cmode", cmode);
@@ -18615,8 +20823,8 @@ public class PveClient extends PveClientBase {
                      *                        allow I/O
                      * @param network         Use specific network for all ceph related traffic
                      * @param pg_bits         Placement group bits, used to specify the default
-                     *                        number of placement groups. Depreacted. This setting
-                     *                        was deprecated in recent Ceph versions.
+                     *                        number of placement groups. Deprecated. This setting
+                     *                        has been ignored since Ceph Nautilus.
                      * @param size            Targeted number of replicas per object
                      * @return Result
                      */
@@ -19120,10 +21328,10 @@ public class PveClient extends PveClientBase {
                  *                                  backup(s). It can contain variables which
                  *                                  will be replaced by their values. Currently
                  *                                  supported are {{cluster}}, {{guestname}},
-                 *                                  {{node}}, and {{vmid}}, but more might be
-                 *                                  added in the future. Needs to be a single
-                 *                                  line, newline and backslash need to be
-                 *                                  escaped as '\n' and '\\' respectively.
+                 *                                  {{node}}, {{uid}}, and {{vmid}}, but more
+                 *                                  might be added in the future. Needs to be a
+                 *                                  single line, newline and backslash need to
+                 *                                  be escaped as '\n' and '\\' respectively.
                  * @param notification_mode         Determine which notification system to use.
                  *                                  If set to 'legacy-sendmail', vzdump will
                  *                                  consider the mailto/mailnotification
@@ -19135,8 +21343,10 @@ public class PveClient extends PveClientBase {
                  *                                  ignored. If set to 'auto' (default setting),
                  *                                  an email will be sent if mailto is set, and
                  *                                  the notification system will be used if not.
+                 *                                  If set to 'none', no notification will be
+                 *                                  sent.
                  *                                  Enum:
-                 *                                  auto,legacy-sendmail,notification-system
+                 *                                  auto,legacy-sendmail,notification-system,none
                  * @param pbs_change_detection_mode PBS mode used to detect file changes and
                  *                                  switch encoding format for container
                  *                                  backups.
@@ -19560,6 +21770,11 @@ public class PveClient extends PveClientBase {
                      * @param delete                A list of settings you want to delete.
                      * @param gateway               Default gateway address.
                      * @param gateway6              Default ipv6 gateway address.
+                     * @param ip_forward            Enable IPv4 forwarding on the interface, which
+                     *                              is needed for interfaces that receive routed
+                     *                              traffic, for example the uplinks of an SDN zone
+                     *                              with a dedicated VRF. If not set, forwarding
+                     *                              follows the defaults of the interface.
                      * @param mtu                   MTU.
                      * @param netmask               Network mask.
                      * @param netmask6              Network mask.
@@ -19578,15 +21793,17 @@ public class PveClient extends PveClientBase {
                      *                              (ifupdown2 only).
                      * @param vlan_raw_device       Specify the raw interface for the vlan
                      *                              interface.
+                     * @param vrf                   VRF master interface.
                      * @return Result
                      */
 
                     public Result updateNetwork(String type, String address, String address6, Boolean autostart,
                             String bond_primary, String bond_mode, String bond_xmit_hash_policy, String bridge_ports,
                             String bridge_vids, Boolean bridge_vlan_aware, String cidr, String cidr6, String comments,
-                            String comments6, String delete, String gateway, String gateway6, Integer mtu,
-                            String netmask, Integer netmask6, String ovs_bonds, String ovs_bridge, String ovs_options,
-                            String ovs_ports, Integer ovs_tag, String slaves, Integer vlan_id, String vlan_raw_device) {
+                            String comments6, String delete, String gateway, String gateway6, Boolean ip_forward,
+                            Integer mtu, String netmask, Integer netmask6, String ovs_bonds, String ovs_bridge,
+                            String ovs_options, String ovs_ports, Integer ovs_tag, String slaves, Integer vlan_id,
+                            String vlan_raw_device, String vrf) {
                         Map<String, Object> parameters = new HashMap<>();
                         parameters.put("type", type);
                         parameters.put("address", address);
@@ -19605,6 +21822,7 @@ public class PveClient extends PveClientBase {
                         parameters.put("delete", delete);
                         parameters.put("gateway", gateway);
                         parameters.put("gateway6", gateway6);
+                        parameters.put("ip-forward", ip_forward);
                         parameters.put("mtu", mtu);
                         parameters.put("netmask", netmask);
                         parameters.put("netmask6", netmask6);
@@ -19616,6 +21834,7 @@ public class PveClient extends PveClientBase {
                         parameters.put("slaves", slaves);
                         parameters.put("vlan-id", vlan_id);
                         parameters.put("vlan-raw-device", vlan_raw_device);
+                        parameters.put("vrf", vrf);
                         return client.set("/nodes/" + this.node + "/network/" + this.iface + "", parameters);
                     }
 
@@ -19701,6 +21920,11 @@ public class PveClient extends PveClientBase {
                  * @param comments6             Comments
                  * @param gateway               Default gateway address.
                  * @param gateway6              Default ipv6 gateway address.
+                 * @param ip_forward            Enable IPv4 forwarding on the interface, which
+                 *                              is needed for interfaces that receive routed
+                 *                              traffic, for example the uplinks of an SDN zone
+                 *                              with a dedicated VRF. If not set, forwarding
+                 *                              follows the defaults of the interface.
                  * @param mtu                   MTU.
                  * @param netmask               Network mask.
                  * @param netmask6              Network mask.
@@ -19719,15 +21943,17 @@ public class PveClient extends PveClientBase {
                  *                              (ifupdown2 only).
                  * @param vlan_raw_device       Specify the raw interface for the vlan
                  *                              interface.
+                 * @param vrf                   VRF master interface.
                  * @return Result
                  */
 
                 public Result createNetwork(String iface, String type, String address, String address6,
                         Boolean autostart, String bond_primary, String bond_mode, String bond_xmit_hash_policy,
                         String bridge_ports, String bridge_vids, Boolean bridge_vlan_aware, String cidr, String cidr6,
-                        String comments, String comments6, String gateway, String gateway6, Integer mtu, String netmask,
-                        Integer netmask6, String ovs_bonds, String ovs_bridge, String ovs_options, String ovs_ports,
-                        Integer ovs_tag, String slaves, Integer vlan_id, String vlan_raw_device) {
+                        String comments, String comments6, String gateway, String gateway6, Boolean ip_forward,
+                        Integer mtu, String netmask, Integer netmask6, String ovs_bonds, String ovs_bridge,
+                        String ovs_options, String ovs_ports, Integer ovs_tag, String slaves, Integer vlan_id,
+                        String vlan_raw_device, String vrf) {
                     Map<String, Object> parameters = new HashMap<>();
                     parameters.put("iface", iface);
                     parameters.put("type", type);
@@ -19746,6 +21972,7 @@ public class PveClient extends PveClientBase {
                     parameters.put("comments6", comments6);
                     parameters.put("gateway", gateway);
                     parameters.put("gateway6", gateway6);
+                    parameters.put("ip-forward", ip_forward);
                     parameters.put("mtu", mtu);
                     parameters.put("netmask", netmask);
                     parameters.put("netmask6", netmask6);
@@ -19757,6 +21984,7 @@ public class PveClient extends PveClientBase {
                     parameters.put("slaves", slaves);
                     parameters.put("vlan-id", vlan_id);
                     parameters.put("vlan-raw-device", vlan_raw_device);
+                    parameters.put("vrf", vrf);
                     return client.create("/nodes/" + this.node + "/network", parameters);
                 }
 
@@ -20002,6 +22230,12 @@ public class PveClient extends PveClientBase {
                     return iscsi == null ? (iscsi = new PVEIscsi(client, this.node)) : iscsi;
                 }
 
+                private PVENvmeof nvmeof;
+
+                public PVENvmeof getNvmeof() {
+                    return nvmeof == null ? (nvmeof = new PVENvmeof(client, this.node)) : nvmeof;
+                }
+
                 private PVELvm lvm;
 
                 public PVELvm getLvm() {
@@ -20157,6 +22391,32 @@ public class PveClient extends PveClientBase {
                         Map<String, Object> parameters = new HashMap<>();
                         parameters.put("portal", portal);
                         return client.get("/nodes/" + this.node + "/scan/iscsi", parameters);
+                    }
+
+                }
+
+                public class PVENvmeof {
+                    private final PveClient client;
+                    private final Object node;
+
+                    protected PVENvmeof(PveClient client, Object node) {
+                        this.client = client;
+                        this.node = node;
+                    }
+
+                    /**
+                     * List the NVMe over TCP subsystems offered to this node by a discovery
+                     * controller.
+                     * 
+                     * @param portal IPv4 or bracketed IPv6 discovery address with an optional port.
+                     *               Without a port, try 8009 then 4420.
+                     * @return Result
+                     */
+
+                    public Result nvmeofscan(String portal) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("portal", portal);
+                        return client.get("/nodes/" + this.node + "/scan/nvmeof", parameters);
                     }
 
                 }
@@ -20390,6 +22650,265 @@ public class PveClient extends PveClientBase {
 
                 public Result index() {
                     return client.get("/nodes/" + this.node + "/hardware", null);
+                }
+
+            }
+
+            public class PVESan {
+                private final PveClient client;
+                private final Object node;
+
+                protected PVESan(PveClient client, Object node) {
+                    this.client = client;
+                    this.node = node;
+                }
+
+                private PVEIscsi iscsi;
+
+                public PVEIscsi getIscsi() {
+                    return iscsi == null ? (iscsi = new PVEIscsi(client, this.node)) : iscsi;
+                }
+
+                private PVENvmeof nvmeof;
+
+                public PVENvmeof getNvmeof() {
+                    return nvmeof == null ? (nvmeof = new PVENvmeof(client, this.node)) : nvmeof;
+                }
+
+                private PVELuns luns;
+
+                public PVELuns getLuns() {
+                    return luns == null ? (luns = new PVELuns(client, this.node)) : luns;
+                }
+
+                public class PVEIscsi {
+                    private final PveClient client;
+                    private final Object node;
+
+                    protected PVEIscsi(PveClient client, Object node) {
+                        this.client = client;
+                        this.node = node;
+                    }
+
+                    private PVEStatus status;
+
+                    public PVEStatus getStatus() {
+                        return status == null ? (status = new PVEStatus(client, this.node)) : status;
+                    }
+
+                    private PVETarget target;
+
+                    public PVETarget getTarget() {
+                        return target == null ? (target = new PVETarget(client, this.node)) : target;
+                    }
+
+                    public class PVEStatus {
+                        private final PveClient client;
+                        private final Object node;
+
+                        protected PVEStatus(PveClient client, Object node) {
+                            this.client = client;
+                            this.node = node;
+                        }
+
+                        /**
+                         * Report the iSCSI initiator identity and availability.
+                         * 
+                         * @return Result
+                         */
+
+                        public Result status() {
+                            return client.get("/nodes/" + this.node + "/san/iscsi/status", null);
+                        }
+
+                    }
+
+                    public class PVETarget {
+                        private final PveClient client;
+                        private final Object node;
+
+                        protected PVETarget(PveClient client, Object node) {
+                            this.client = client;
+                            this.node = node;
+                        }
+
+                        /**
+                         * List iSCSI targets and their sessions and devices.
+                         * 
+                         * @return Result
+                         */
+
+                        public Result targets() {
+                            return client.get("/nodes/" + this.node + "/san/iscsi/target", null);
+                        }
+
+                    }
+
+                    /**
+                     * Node iSCSI index.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result index() {
+                        return client.get("/nodes/" + this.node + "/san/iscsi", null);
+                    }
+
+                }
+
+                public class PVENvmeof {
+                    private final PveClient client;
+                    private final Object node;
+
+                    protected PVENvmeof(PveClient client, Object node) {
+                        this.client = client;
+                        this.node = node;
+                    }
+
+                    private PVEStatus status;
+
+                    public PVEStatus getStatus() {
+                        return status == null ? (status = new PVEStatus(client, this.node)) : status;
+                    }
+
+                    private PVEController controller;
+
+                    public PVEController getController() {
+                        return controller == null ? (controller = new PVEController(client, this.node)) : controller;
+                    }
+
+                    public class PVEStatus {
+                        private final PveClient client;
+                        private final Object node;
+
+                        protected PVEStatus(PveClient client, Object node) {
+                            this.client = client;
+                            this.node = node;
+                        }
+
+                        /**
+                         * Report the NVMe host identity and nvme-cli availability.
+                         * 
+                         * @return Result
+                         */
+
+                        public Result status() {
+                            return client.get("/nodes/" + this.node + "/san/nvmeof/status", null);
+                        }
+
+                    }
+
+                    public class PVEController {
+                        private final PveClient client;
+                        private final Object node;
+
+                        protected PVEController(PveClient client, Object node) {
+                            this.client = client;
+                            this.node = node;
+                        }
+
+                        public PVEControllerItem get(Object controller) {
+                            return new PVEControllerItem(client, this.node, controller);
+                        }
+
+                        public class PVEControllerItem {
+                            private final PveClient client;
+                            private final Object node;
+                            private final Object controller;
+
+                            protected PVEControllerItem(PveClient client, Object node, Object controller) {
+                                this.client = client;
+                                this.node = node;
+                                this.controller = controller;
+                            }
+
+                            /**
+                             * Disconnect one fabrics controller. Refuse when a namespace in use has no
+                             * other usable path. A storage still listing the portal reconnects it on
+                             * activation.
+                             * 
+                             * @param portal    Refuse unless the controller still has this portal.
+                             * @param subsysnqn Refuse unless the controller still has this subsystem NQN.
+                             * @return Result
+                             */
+
+                            public Result disconnect(String portal, String subsysnqn) {
+                                Map<String, Object> parameters = new HashMap<>();
+                                parameters.put("portal", portal);
+                                parameters.put("subsysnqn", subsysnqn);
+                                return client.delete(
+                                        "/nodes/" + this.node + "/san/nvmeof/controller/" + this.controller + "",
+                                        parameters);
+                            }
+
+                            /**
+                             * Disconnect one fabrics controller. Refuse when a namespace in use has no
+                             * other usable path. A storage still listing the portal reconnects it on
+                             * activation.
+                             * 
+                             * @return Result
+                             */
+
+                            public Result disconnect() {
+                                return client.delete(
+                                        "/nodes/" + this.node + "/san/nvmeof/controller/" + this.controller + "", null);
+                            }
+
+                        }
+
+                        /**
+                         * List connected NVMe over Fabrics controllers and their states.
+                         * 
+                         * @return Result
+                         */
+
+                        public Result controllers() {
+                            return client.get("/nodes/" + this.node + "/san/nvmeof/controller", null);
+                        }
+
+                    }
+
+                    /**
+                     * Node NVMe over Fabrics index.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result index() {
+                        return client.get("/nodes/" + this.node + "/san/nvmeof", null);
+                    }
+
+                }
+
+                public class PVELuns {
+                    private final PveClient client;
+                    private final Object node;
+
+                    protected PVELuns(PveClient client, Object node) {
+                        this.client = client;
+                        this.node = node;
+                    }
+
+                    /**
+                     * List the SAN LUNs of the node with their paths and cached usage.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result luns() {
+                        return client.get("/nodes/" + this.node + "/san/luns", null);
+                    }
+
+                }
+
+                /**
+                 * Directory index.
+                 * 
+                 * @return Result
+                 */
+
+                public Result index() {
+                    return client.get("/nodes/" + this.node + "/san", null);
                 }
 
             }
@@ -21550,7 +24069,8 @@ public class PveClient extends PveClientBase {
                         }
 
                         /**
-                         * Remove an LVM Volume Group.
+                         * Remove an LVM Volume Group. Refused if a shared storage is configured with a
+                         * volume group of that name.
                          * 
                          * @param cleanup_config Marks associated storage(s) as not available on this
                          *                       node anymore or removes them from the configuration (if
@@ -21567,7 +24087,8 @@ public class PveClient extends PveClientBase {
                         }
 
                         /**
-                         * Remove an LVM Volume Group.
+                         * Remove an LVM Volume Group. Refused if a shared storage is configured with a
+                         * volume group of that name.
                          * 
                          * @return Result
                          */
@@ -21591,9 +24112,13 @@ public class PveClient extends PveClientBase {
                     /**
                      * Create an LVM Volume Group
                      * 
-                     * @param device      The block device you want to create the volume group on
+                     * @param device      The block device you want to create the volume group on.
+                     *                    Multipath mapped devices are supported.
                      * @param name        The storage identifier.
-                     * @param add_storage Configure storage using the Volume Group
+                     * @param add_storage Configure storage using the Volume Group. On a SAN LUN,
+                     *                    this adds a new shared storage for all nodes. On a local
+                     *                    disk, the storage is for this node, or this node joins a
+                     *                    matching storage of that ID.
                      * @return Result
                      */
 
@@ -21608,7 +24133,8 @@ public class PveClient extends PveClientBase {
                     /**
                      * Create an LVM Volume Group
                      * 
-                     * @param device The block device you want to create the volume group on
+                     * @param device The block device you want to create the volume group on.
+                     *               Multipath mapped devices are supported.
                      * @param name   The storage identifier.
                      * @return Result
                      */
@@ -22079,7 +24605,8 @@ public class PveClient extends PveClientBase {
                     /**
                      * Wipe a disk or partition.
                      * 
-                     * @param disk Block device name
+                     * @param disk Block device name. A SAN LUN can also be given by a by-id or
+                     *             mapper name.
                      * @return Result
                      */
 
@@ -22118,10 +24645,45 @@ public class PveClient extends PveClientBase {
                     return update == null ? (update = new PVEUpdate(client, this.node)) : update;
                 }
 
+                private PVEUpdateChangelogs updateChangelogs;
+
+                public PVEUpdateChangelogs getUpdateChangelogs() {
+                    return updateChangelogs == null ? (updateChangelogs = new PVEUpdateChangelogs(client, this.node))
+                            : updateChangelogs;
+                }
+
                 private PVEChangelog changelog;
 
                 public PVEChangelog getChangelog() {
                     return changelog == null ? (changelog = new PVEChangelog(client, this.node)) : changelog;
+                }
+
+                private PVEHistory history;
+
+                public PVEHistory getHistory() {
+                    return history == null ? (history = new PVEHistory(client, this.node)) : history;
+                }
+
+                private PVETermlog termlog;
+
+                public PVETermlog getTermlog() {
+                    return termlog == null ? (termlog = new PVETermlog(client, this.node)) : termlog;
+                }
+
+                private PVEInstalledChangelog installedChangelog;
+
+                public PVEInstalledChangelog getInstalledChangelog() {
+                    return installedChangelog == null
+                            ? (installedChangelog = new PVEInstalledChangelog(client, this.node))
+                            : installedChangelog;
+                }
+
+                private PVETransactionChangelogs transactionChangelogs;
+
+                public PVETransactionChangelogs getTransactionChangelogs() {
+                    return transactionChangelogs == null
+                            ? (transactionChangelogs = new PVETransactionChangelogs(client, this.node))
+                            : transactionChangelogs;
                 }
 
                 private PVERepositories repositories;
@@ -22186,6 +24748,27 @@ public class PveClient extends PveClientBase {
 
                 }
 
+                public class PVEUpdateChangelogs {
+                    private final PveClient client;
+                    private final Object node;
+
+                    protected PVEUpdateChangelogs(PveClient client, Object node) {
+                        this.client = client;
+                        this.node = node;
+                    }
+
+                    /**
+                     * Get the changelog entries for pending updates, grouped by source package.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result updateChangelogs() {
+                        return client.get("/nodes/" + this.node + "/apt/update-changelogs", null);
+                    }
+
+                }
+
                 public class PVEChangelog {
                     private final PveClient client;
                     private final Object node;
@@ -22221,6 +24804,184 @@ public class PveClient extends PveClientBase {
                         Map<String, Object> parameters = new HashMap<>();
                         parameters.put("name", name);
                         return client.get("/nodes/" + this.node + "/apt/changelog", parameters);
+                    }
+
+                }
+
+                public class PVEHistory {
+                    private final PveClient client;
+                    private final Object node;
+
+                    protected PVEHistory(PveClient client, Object node) {
+                        this.client = client;
+                        this.node = node;
+                    }
+
+                    /**
+                     * List past APT transactions and their package changes, newest first.
+                     * 
+                     * @param limit    List at most this many transactions.
+                     * @param package_ Only list transactions that changed this package.
+                     * @param since    Only list transactions that started at or after this Unix
+                     *                 epoch.
+                     * @param until    Only list transactions that started at or before this Unix
+                     *                 epoch.
+                     * @return Result
+                     */
+
+                    public Result history(Integer limit, String package_, Integer since, Integer until) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("limit", limit);
+                        parameters.put("package", package_);
+                        parameters.put("since", since);
+                        parameters.put("until", until);
+                        return client.get("/nodes/" + this.node + "/apt/history", parameters);
+                    }
+
+                    /**
+                     * List past APT transactions and their package changes, newest first.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result history() {
+                        return client.get("/nodes/" + this.node + "/apt/history", null);
+                    }
+
+                }
+
+                public class PVETermlog {
+                    private final PveClient client;
+                    private final Object node;
+
+                    protected PVETermlog(PveClient client, Object node) {
+                        this.client = client;
+                        this.node = node;
+                    }
+
+                    /**
+                     * Get the terminal output of a past APT transaction.
+                     * 
+                     * @param start_time  Start time of the transaction, as listed in the APT
+                     *                    history.
+                     * @param format      Format of the output, 'styled' keeps bold, dim and the
+                     *                    basic foreground colors as SGR escape sequences, each
+                     *                    setting the complete style and none spanning a line break.
+                     *                    Enum: plain,styled
+                     * @param start_index Start index of the transaction, as listed in the APT
+                     *                    history.
+                     * @return Result
+                     */
+
+                    public Result termlog(int start_time, String format, Long start_index) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("start-time", start_time);
+                        parameters.put("format", format);
+                        parameters.put("start-index", start_index);
+                        return client.get("/nodes/" + this.node + "/apt/termlog", parameters);
+                    }
+
+                    /**
+                     * Get the terminal output of a past APT transaction.
+                     * 
+                     * @param start_time Start time of the transaction, as listed in the APT
+                     *                   history.
+                     * @return Result
+                     */
+
+                    public Result termlog(int start_time) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("start-time", start_time);
+                        return client.get("/nodes/" + this.node + "/apt/termlog", parameters);
+                    }
+
+                }
+
+                public class PVEInstalledChangelog {
+                    private final PveClient client;
+                    private final Object node;
+
+                    protected PVEInstalledChangelog(PveClient client, Object node) {
+                        this.client = client;
+                        this.node = node;
+                    }
+
+                    /**
+                     * Get the Debian changelog that an installed package ships, optionally limited
+                     * to a version range.
+                     * 
+                     * @param name          Name of the installed package.
+                     * @param since_version Only list the entries of versions later than this one.
+                     * @param to_version    Only list the entries of versions up to including this
+                     *                      one, or only the newest entry if the changelog does not
+                     *                      list this version.
+                     * @return Result
+                     */
+
+                    public Result installedChangelog(String name, String since_version, String to_version) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("name", name);
+                        parameters.put("since-version", since_version);
+                        parameters.put("to-version", to_version);
+                        return client.get("/nodes/" + this.node + "/apt/installed-changelog", parameters);
+                    }
+
+                    /**
+                     * Get the Debian changelog that an installed package ships, optionally limited
+                     * to a version range.
+                     * 
+                     * @param name Name of the installed package.
+                     * @return Result
+                     */
+
+                    public Result installedChangelog(String name) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("name", name);
+                        return client.get("/nodes/" + this.node + "/apt/installed-changelog", parameters);
+                    }
+
+                }
+
+                public class PVETransactionChangelogs {
+                    private final PveClient client;
+                    private final Object node;
+
+                    protected PVETransactionChangelogs(PveClient client, Object node) {
+                        this.client = client;
+                        this.node = node;
+                    }
+
+                    /**
+                     * Get the changelog entries for the package changes of a past APT transaction,
+                     * from the changelogs of the installed packages.
+                     * 
+                     * @param start_time  Start time of the transaction, as listed in the APT
+                     *                    history.
+                     * @param start_index Start index of the transaction, as listed in the APT
+                     *                    history.
+                     * @return Result
+                     */
+
+                    public Result transactionChangelogs(int start_time, Long start_index) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("start-time", start_time);
+                        parameters.put("start-index", start_index);
+                        return client.get("/nodes/" + this.node + "/apt/transaction-changelogs", parameters);
+                    }
+
+                    /**
+                     * Get the changelog entries for the package changes of a past APT transaction,
+                     * from the changelogs of the installed packages.
+                     * 
+                     * @param start_time Start time of the transaction, as listed in the APT
+                     *                   history.
+                     * @return Result
+                     */
+
+                    public Result transactionChangelogs(int start_time) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("start-time", start_time);
+                        return client.get("/nodes/" + this.node + "/apt/transaction-changelogs", parameters);
                     }
 
                 }
@@ -22667,8 +25428,7 @@ public class PveClient extends PveClientBase {
                      *                                             connections.
                      * @param nf_conntrack_tcp_timeout_established Conntrack established timeout.
                      * @param nf_conntrack_tcp_timeout_syn_recv    Conntrack syn recv timeout.
-                     * @param nftables                             Enable nftables based firewall
-                     *                                             (tech preview)
+                     * @param nftables                             Enable nftables based firewall.
                      * @param nosmurfs                             Enable SMURFS filter.
                      * @param protection_synflood                  Enable synflood protection
                      * @param protection_synflood_burst            Synflood protection rate burst by
@@ -23036,7 +25796,8 @@ public class PveClient extends PveClientBase {
                         /**
                          * Renew existing certificate from CA.
                          * 
-                         * @param force Force renewal even if expiry is more than 30 days away.
+                         * @param force Force renewal even if the certificate is not yet due for
+                         *              renewal.
                          * @return Result
                          */
 
@@ -23360,7 +26121,7 @@ public class PveClient extends PveClientBase {
                             }
 
                             /**
-                             * Get all neighbors for a fabric.
+                             * Get all neighbors for a fabric, empty if this node is not part of it.
                              * 
                              * @return Result
                              */
@@ -23384,7 +26145,7 @@ public class PveClient extends PveClientBase {
                             }
 
                             /**
-                             * Get all interfaces for a fabric.
+                             * Get all interfaces for a fabric, empty if this node is not part of it.
                              * 
                              * @return Result
                              */
@@ -23620,6 +26381,170 @@ public class PveClient extends PveClientBase {
 
                 public Result sdnindex() {
                     return client.get("/nodes/" + this.node + "/sdn", null);
+                }
+
+            }
+
+            public class PVEAccessLog {
+                private final PveClient client;
+                private final Object node;
+
+                protected PVEAccessLog(PveClient client, Object node) {
+                    this.client = client;
+                    this.node = node;
+                }
+
+                private PVEStats stats;
+
+                public PVEStats getStats() {
+                    return stats == null ? (stats = new PVEStats(client, this.node)) : stats;
+                }
+
+                public class PVEStats {
+                    private final PveClient client;
+                    private final Object node;
+
+                    protected PVEStats(PveClient client, Object node) {
+                        this.client = client;
+                        this.node = node;
+                    }
+
+                    /**
+                     * Count the requests of the API access log of pveproxy and spiceproxy,
+                     * including its rotated copies, in a time range, which defaults to the last
+                     * day. As the log is not ordered by time, the counting reads through the files
+                     * like a page of the access log does, as much as one page at most, and tells
+                     * which parts of the files it covered.
+                     * 
+                     * @param auth_id       Only requests whose user or API token contains this
+                     *                      text, ignoring case, so a user also matches its own API
+                     *                      tokens.
+                     * @param auth_id_exact Whether 'auth-id' only matches itself as a whole, so a
+                     *                      user does not match its API tokens, and '-' matches
+                     *                      requests without any.
+                     * @param bucket        The length of a histogram bucket in seconds, chosen for
+                     *                      at most 300 buckets if not set.
+                     * @param client_       Only requests from this client address.
+                     * @param max_status    Only responses with a known HTTP status code of at most
+                     *                      this value.
+                     * @param method        Only requests with this HTTP method.
+                     * @param min_status    Only responses with a known HTTP status code of at least
+                     *                      this value.
+                     * @param path          Only requests whose path contains this text.
+                     * @param path_group    Only requests whose path falls into this group, as the
+                     *                      statistics list them.
+                     * @param search        Only requests whose client address, user or path
+                     *                      contains this text, ignoring case.
+                     * @param since         Only requests logged at or after this UNIX epoch.
+                     * @param top           The number of values with the most requests to list.
+                     * @param until         Only requests logged at or before this UNIX epoch.
+                     * @return Result
+                     */
+
+                    public Result accessLogStats(String auth_id, Boolean auth_id_exact, Long bucket, String client_,
+                            Integer max_status, String method, Integer min_status, String path, String path_group,
+                            String search, Long since, Integer top, Long until) {
+                        Map<String, Object> parameters = new HashMap<>();
+                        parameters.put("auth-id", auth_id);
+                        parameters.put("auth-id-exact", auth_id_exact);
+                        parameters.put("bucket", bucket);
+                        parameters.put("client", client_);
+                        parameters.put("max-status", max_status);
+                        parameters.put("method", method);
+                        parameters.put("min-status", min_status);
+                        parameters.put("path", path);
+                        parameters.put("path-group", path_group);
+                        parameters.put("search", search);
+                        parameters.put("since", since);
+                        parameters.put("top", top);
+                        parameters.put("until", until);
+                        return client.get("/nodes/" + this.node + "/access-log/stats", parameters);
+                    }
+
+                    /**
+                     * Count the requests of the API access log of pveproxy and spiceproxy,
+                     * including its rotated copies, in a time range, which defaults to the last
+                     * day. As the log is not ordered by time, the counting reads through the files
+                     * like a page of the access log does, as much as one page at most, and tells
+                     * which parts of the files it covered.
+                     * 
+                     * @return Result
+                     */
+
+                    public Result accessLogStats() {
+                        return client.get("/nodes/" + this.node + "/access-log/stats", null);
+                    }
+
+                }
+
+                /**
+                 * Read a page of the API access log of pveproxy and spiceproxy, including its
+                 * rotated copies, newest requests first. A page ends once enough requests
+                 * matched or after reading 512 MiB of log data, also without any match, and the
+                 * next page continues at its 'next-cursor'. The values of query parameters are
+                 * redacted for all but root@pam.
+                 * 
+                 * @param after         Only the requests logged after this position, the
+                 *                      'head-cursor' of an earlier page, to follow the log.
+                 *                      Cannot be combined with 'cursor'.
+                 * @param auth_id       Only requests whose user or API token contains this
+                 *                      text, ignoring case, so a user also matches its own API
+                 *                      tokens.
+                 * @param auth_id_exact Whether 'auth-id' only matches itself as a whole, so a
+                 *                      user does not match its API tokens, and '-' matches
+                 *                      requests without any.
+                 * @param client_       Only requests from this client address.
+                 * @param cursor        Continue with the requests logged before this position,
+                 *                      the 'next-cursor' of the previous page.
+                 * @param limit         The maximum number of requests to return.
+                 * @param max_status    Only responses with a known HTTP status code of at most
+                 *                      this value.
+                 * @param method        Only requests with this HTTP method.
+                 * @param min_status    Only responses with a known HTTP status code of at least
+                 *                      this value.
+                 * @param path          Only requests whose path contains this text.
+                 * @param path_group    Only requests whose path falls into this group, as the
+                 *                      statistics list them.
+                 * @param search        Only requests whose client address, user or path
+                 *                      contains this text, ignoring case.
+                 * @param since         Only requests logged at or after this UNIX epoch.
+                 * @param until         Only requests logged at or before this UNIX epoch.
+                 * @return Result
+                 */
+
+                public Result accessLog(String after, String auth_id, Boolean auth_id_exact, String client_,
+                        String cursor, Integer limit, Integer max_status, String method, Integer min_status,
+                        String path, String path_group, String search, Long since, Long until) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("after", after);
+                    parameters.put("auth-id", auth_id);
+                    parameters.put("auth-id-exact", auth_id_exact);
+                    parameters.put("client", client_);
+                    parameters.put("cursor", cursor);
+                    parameters.put("limit", limit);
+                    parameters.put("max-status", max_status);
+                    parameters.put("method", method);
+                    parameters.put("min-status", min_status);
+                    parameters.put("path", path);
+                    parameters.put("path-group", path_group);
+                    parameters.put("search", search);
+                    parameters.put("since", since);
+                    parameters.put("until", until);
+                    return client.get("/nodes/" + this.node + "/access-log", parameters);
+                }
+
+                /**
+                 * Read a page of the API access log of pveproxy and spiceproxy, including its
+                 * rotated copies, newest requests first. A page ends once enough requests
+                 * matched or after reading 512 MiB of log data, also without any match, and the
+                 * next page continues at its 'next-cursor'. The values of query parameters are
+                 * redacted for all but root@pam.
+                 * 
+                 * @return Result
+                 */
+
+                public Result accessLog() {
+                    return client.get("/nodes/" + this.node + "/access-log", null);
                 }
 
             }
@@ -24541,6 +27466,33 @@ public class PveClient extends PveClientBase {
 
             }
 
+            public class PVEMaintenance {
+                private final PveClient client;
+                private final Object node;
+
+                protected PVEMaintenance(PveClient client, Object node) {
+                    this.client = client;
+                    this.node = node;
+                }
+
+                /**
+                 * Enable or disable maintenance mode for the node. Currently, this only
+                 * requests the HA node maintenance mode.
+                 * 
+                 * @param maintenance_mode Specifies whether the maintenance mode for the
+                 *                         specified node should be enabled or disabled.
+                 *                         Enum: enable,disable
+                 * @return Result
+                 */
+
+                public Result maintenanceSet(String maintenance_mode) {
+                    Map<String, Object> parameters = new HashMap<>();
+                    parameters.put("maintenance-mode", maintenance_mode);
+                    return client.set("/nodes/" + this.node + "/maintenance", parameters);
+                }
+
+            }
+
             /**
              * Node index.
              * 
@@ -24565,1686 +27517,89 @@ public class PveClient extends PveClientBase {
 
     }
 
-    public class PVEStorage {
+    public class PVEPlugins {
         private final PveClient client;
 
-        protected PVEStorage(PveClient client) {
+        protected PVEPlugins(PveClient client) {
             this.client = client;
 
         }
 
-        public PVEStorageItem get(Object storage) {
-            return new PVEStorageItem(client, storage);
+        private PVEStorage storage;
+
+        public PVEStorage getStorage() {
+            return storage == null ? (storage = new PVEStorage(client)) : storage;
         }
 
-        public class PVEStorageItem {
-            private final PveClient client;
-            private final Object storage;
-
-            protected PVEStorageItem(PveClient client, Object storage) {
-                this.client = client;
-                this.storage = storage;
-            }
-
-            /**
-             * Delete storage configuration.
-             * 
-             * @return Result
-             */
-
-            public Result delete() {
-                return client.delete("/storage/" + this.storage + "", null);
-            }
-
-            /**
-             * Read storage configuration.
-             * 
-             * @return Result
-             */
-
-            public Result read() {
-                return client.get("/storage/" + this.storage + "", null);
-            }
-
-            /**
-             * Update storage configuration.
-             * 
-             * @param blocksize                ZFS block size
-             * @param bwlimit                  Set I/O bandwidth limit for various
-             *                                 operations (in KiB/s).
-             * @param comstar_hg               host group for comstar views
-             * @param comstar_tg               target group for comstar views
-             * @param content                  Allowed content types. NOTE: the value
-             *                                 'rootdir' is used for Containers, and value
-             *                                 'images' for VMs.
-             * @param content_dirs             Overrides for default content type
-             *                                 directories.
-             * @param create_base_path         Create the base directory if it doesn't
-             *                                 exist.
-             * @param create_subdirs           Populate the directory with the default
-             *                                 structure.
-             * @param data_pool                Data Pool (for erasure coding only)
-             * @param delete                   A list of settings you want to delete.
-             * @param digest                   Prevent changes if current configuration file
-             *                                 has a different digest. This can be used to
-             *                                 prevent concurrent modifications.
-             * @param disable                  Flag to disable the storage.
-             * @param domain                   CIFS domain.
-             * @param encryption_key           Encryption key. Use 'autogen' to generate one
-             *                                 automatically without passphrase.
-             * @param fingerprint              Certificate SHA 256 fingerprint.
-             * @param format                   Default image format.
-             *                                 Enum: raw,qcow2,subvol,vmdk
-             * @param fs_name                  The Ceph filesystem name.
-             * @param fuse                     Mount CephFS through FUSE.
-             * @param is_mountpoint            Assume the given path is an externally
-             *                                 managed mountpoint and consider the storage
-             *                                 offline if it is not mounted. Using a boolean
-             *                                 (yes/no) value serves as a shortcut to using
-             *                                 the target path in this field.
-             * @param keyring                  Client keyring contents (for external
-             *                                 clusters).
-             * @param krbd                     Always access rbd through krbd kernel module.
-             * @param lio_tpg                  target portal group for Linux LIO targets
-             * @param master_pubkey            Base64-encoded, PEM-formatted public RSA key.
-             *                                 Used to encrypt a copy of the encryption-key
-             *                                 which will be added to each encrypted backup.
-             * @param max_protected_backups    Maximal number of protected backups per
-             *                                 guest. Use '-1' for unlimited.
-             * @param mkdir                    Create the directory if it doesn't exist and
-             *                                 populate it with default sub-dirs. NOTE:
-             *                                 Deprecated, use the 'create-base-path' and
-             *                                 'create-subdirs' options instead.
-             * @param monhost                  IP addresses of monitors (for external
-             *                                 clusters).
-             * @param mountpoint               mount point
-             * @param namespace_               Namespace.
-             * @param nocow                    Set the NOCOW flag on files. Disables data
-             *                                 checksumming and causes data errors to be
-             *                                 unrecoverable from while allowing direct I/O.
-             *                                 Only use this if data does not need to be any
-             *                                 more safe than on a single ext4 formatted
-             *                                 disk with no underlying raid system.
-             * @param nodes                    List of nodes for which the storage
-             *                                 configuration applies.
-             * @param nowritecache             disable write caching on the target
-             * @param options                  NFS/CIFS mount options (see 'man nfs' or 'man
-             *                                 mount.cifs')
-             * @param password                 Password for accessing the share/datastore.
-             * @param pool                     Pool.
-             * @param port                     Use this port to connect to the storage
-             *                                 instead of the default one (for example, with
-             *                                 PBS or ESXi). For NFS and CIFS, use the
-             *                                 'options' option to configure the port via
-             *                                 the mount options.
-             * @param preallocation            Preallocation mode for raw and qcow2 images.
-             *                                 Using 'metadata' on raw images results in
-             *                                 preallocation=off.
-             *                                 Enum: off,metadata,falloc,full
-             * @param prune_backups            The retention options with shorter intervals
-             *                                 are processed first with --keep-last being
-             *                                 the very first one. Each option covers a
-             *                                 specific period of time. We say that backups
-             *                                 within this period are covered by this
-             *                                 option. The next option does not take care of
-             *                                 already covered backups and only considers
-             *                                 older backups.
-             * @param saferemove               Zero-out data when removing LVs.
-             * @param saferemove_stepsize      Wipe step size in MiB. It will be capped to
-             *                                 the maximum supported by the storage.
-             *                                 Enum: 1,2,4,8,16,32
-             * @param saferemove_throughput    Wipe throughput (cstream -t parameter value).
-             * @param server                   Server IP or DNS name.
-             * @param shared                   Indicate that this is a single storage with
-             *                                 the same contents on all nodes (or all listed
-             *                                 in the 'nodes' option). It will not make the
-             *                                 contents of a local storage automatically
-             *                                 accessible to other nodes, it just marks an
-             *                                 already shared storage as such!
-             * @param skip_cert_verification   Disable TLS certificate verification, only
-             *                                 enable on fully trusted networks!
-             * @param smbversion               SMB protocol version. 'default' if not set,
-             *                                 negotiates the highest SMB2+ version
-             *                                 supported by both the client and server.
-             *                                 Enum: default,2.0,2.1,3,3.0,3.11
-             * @param snapshot_as_volume_chain Enable support for creating storage-vendor
-             *                                 agnostic snapshot through volume
-             *                                 backing-chains.
-             * @param sparse                   use sparse volumes
-             * @param subdir                   Subdir to mount.
-             * @param tagged_only              Only list logical volumes tagged with
-             *                                 'pve-vm-ID'.
-             * @param username                 RBD Id.
-             * @param zfs_base_path            Base path where to look for the created ZFS
-             *                                 block devices. Set automatically during
-             *                                 creation if not specified. Usually
-             *                                 '/dev/zvol'.
-             * @return Result
-             */
-
-            public Result update(String blocksize, String bwlimit, String comstar_hg, String comstar_tg, String content,
-                    String content_dirs, Boolean create_base_path, Boolean create_subdirs, String data_pool,
-                    String delete, String digest, Boolean disable, String domain, String encryption_key,
-                    String fingerprint, String format, String fs_name, Boolean fuse, String is_mountpoint,
-                    String keyring, Boolean krbd, String lio_tpg, String master_pubkey, Integer max_protected_backups,
-                    Boolean mkdir, String monhost, String mountpoint, String namespace_, Boolean nocow, String nodes,
-                    Boolean nowritecache, String options, String password, String pool, Integer port,
-                    String preallocation, String prune_backups, Boolean saferemove, Integer saferemove_stepsize,
-                    String saferemove_throughput, String server, Boolean shared, Boolean skip_cert_verification,
-                    String smbversion, Boolean snapshot_as_volume_chain, Boolean sparse, String subdir,
-                    Boolean tagged_only, String username, String zfs_base_path) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("blocksize", blocksize);
-                parameters.put("bwlimit", bwlimit);
-                parameters.put("comstar_hg", comstar_hg);
-                parameters.put("comstar_tg", comstar_tg);
-                parameters.put("content", content);
-                parameters.put("content-dirs", content_dirs);
-                parameters.put("create-base-path", create_base_path);
-                parameters.put("create-subdirs", create_subdirs);
-                parameters.put("data-pool", data_pool);
-                parameters.put("delete", delete);
-                parameters.put("digest", digest);
-                parameters.put("disable", disable);
-                parameters.put("domain", domain);
-                parameters.put("encryption-key", encryption_key);
-                parameters.put("fingerprint", fingerprint);
-                parameters.put("format", format);
-                parameters.put("fs-name", fs_name);
-                parameters.put("fuse", fuse);
-                parameters.put("is_mountpoint", is_mountpoint);
-                parameters.put("keyring", keyring);
-                parameters.put("krbd", krbd);
-                parameters.put("lio_tpg", lio_tpg);
-                parameters.put("master-pubkey", master_pubkey);
-                parameters.put("max-protected-backups", max_protected_backups);
-                parameters.put("mkdir", mkdir);
-                parameters.put("monhost", monhost);
-                parameters.put("mountpoint", mountpoint);
-                parameters.put("namespace", namespace_);
-                parameters.put("nocow", nocow);
-                parameters.put("nodes", nodes);
-                parameters.put("nowritecache", nowritecache);
-                parameters.put("options", options);
-                parameters.put("password", password);
-                parameters.put("pool", pool);
-                parameters.put("port", port);
-                parameters.put("preallocation", preallocation);
-                parameters.put("prune-backups", prune_backups);
-                parameters.put("saferemove", saferemove);
-                parameters.put("saferemove-stepsize", saferemove_stepsize);
-                parameters.put("saferemove_throughput", saferemove_throughput);
-                parameters.put("server", server);
-                parameters.put("shared", shared);
-                parameters.put("skip-cert-verification", skip_cert_verification);
-                parameters.put("smbversion", smbversion);
-                parameters.put("snapshot-as-volume-chain", snapshot_as_volume_chain);
-                parameters.put("sparse", sparse);
-                parameters.put("subdir", subdir);
-                parameters.put("tagged_only", tagged_only);
-                parameters.put("username", username);
-                parameters.put("zfs-base-path", zfs_base_path);
-                return client.set("/storage/" + this.storage + "", parameters);
-            }
-
-            /**
-             * Update storage configuration.
-             * 
-             * @return Result
-             */
-
-            public Result update() {
-                return client.set("/storage/" + this.storage + "", null);
-            }
-
-        }
-
-        /**
-         * Storage index.
-         * 
-         * @param type Only list storage of specific type
-         *             Enum:
-         *             btrfs,cephfs,cifs,dir,esxi,iscsi,iscsidirect,lvm,lvmthin,nfs,pbs,rbd,zfs,zfspool
-         * @return Result
-         */
-
-        public Result index(String type) {
-            Map<String, Object> parameters = new HashMap<>();
-            parameters.put("type", type);
-            return client.get("/storage", parameters);
-        }
-
-        /**
-         * Storage index.
-         * 
-         * @return Result
-         */
-
-        public Result index() {
-            return client.get("/storage", null);
-        }
-
-        /**
-         * Create a new storage.
-         * 
-         * @param storage                  The storage identifier.
-         * @param type                     Storage type.
-         *                                 Enum:
-         *                                 btrfs,cephfs,cifs,dir,esxi,iscsi,iscsidirect,lvm,lvmthin,nfs,pbs,rbd,zfs,zfspool
-         * @param authsupported            Authsupported.
-         * @param base_                    Base volume. This volume is automatically
-         *                                 activated.
-         * @param blocksize                ZFS block size
-         * @param bwlimit                  Set I/O bandwidth limit for various
-         *                                 operations (in KiB/s).
-         * @param comstar_hg               host group for comstar views
-         * @param comstar_tg               target group for comstar views
-         * @param content                  Allowed content types. NOTE: the value
-         *                                 'rootdir' is used for Containers, and value
-         *                                 'images' for VMs.
-         * @param content_dirs             Overrides for default content type
-         *                                 directories.
-         * @param create_base_path         Create the base directory if it doesn't
-         *                                 exist.
-         * @param create_subdirs           Populate the directory with the default
-         *                                 structure.
-         * @param data_pool                Data Pool (for erasure coding only)
-         * @param datastore                Proxmox Backup Server datastore name.
-         * @param disable                  Flag to disable the storage.
-         * @param domain                   CIFS domain.
-         * @param encryption_key           Encryption key. Use 'autogen' to generate one
-         *                                 automatically without passphrase.
-         * @param export                   NFS export path.
-         * @param fingerprint              Certificate SHA 256 fingerprint.
-         * @param format                   Default image format.
-         *                                 Enum: raw,qcow2,subvol,vmdk
-         * @param fs_name                  The Ceph filesystem name.
-         * @param fuse                     Mount CephFS through FUSE.
-         * @param is_mountpoint            Assume the given path is an externally
-         *                                 managed mountpoint and consider the storage
-         *                                 offline if it is not mounted. Using a boolean
-         *                                 (yes/no) value serves as a shortcut to using
-         *                                 the target path in this field.
-         * @param iscsiprovider            iscsi provider
-         * @param keyring                  Client keyring contents (for external
-         *                                 clusters).
-         * @param krbd                     Always access rbd through krbd kernel module.
-         * @param lio_tpg                  target portal group for Linux LIO targets
-         * @param master_pubkey            Base64-encoded, PEM-formatted public RSA key.
-         *                                 Used to encrypt a copy of the encryption-key
-         *                                 which will be added to each encrypted backup.
-         * @param max_protected_backups    Maximal number of protected backups per
-         *                                 guest. Use '-1' for unlimited.
-         * @param mkdir                    Create the directory if it doesn't exist and
-         *                                 populate it with default sub-dirs. NOTE:
-         *                                 Deprecated, use the 'create-base-path' and
-         *                                 'create-subdirs' options instead.
-         * @param monhost                  IP addresses of monitors (for external
-         *                                 clusters).
-         * @param mountpoint               mount point
-         * @param namespace_               Namespace.
-         * @param nocow                    Set the NOCOW flag on files. Disables data
-         *                                 checksumming and causes data errors to be
-         *                                 unrecoverable from while allowing direct I/O.
-         *                                 Only use this if data does not need to be any
-         *                                 more safe than on a single ext4 formatted
-         *                                 disk with no underlying raid system.
-         * @param nodes                    List of nodes for which the storage
-         *                                 configuration applies.
-         * @param nowritecache             disable write caching on the target
-         * @param options                  NFS/CIFS mount options (see 'man nfs' or 'man
-         *                                 mount.cifs')
-         * @param password                 Password for accessing the share/datastore.
-         * @param path                     File system path.
-         * @param pool                     Pool.
-         * @param port                     Use this port to connect to the storage
-         *                                 instead of the default one (for example, with
-         *                                 PBS or ESXi). For NFS and CIFS, use the
-         *                                 'options' option to configure the port via
-         *                                 the mount options.
-         * @param portal                   iSCSI portal (IP or DNS name with optional
-         *                                 port).
-         * @param preallocation            Preallocation mode for raw and qcow2 images.
-         *                                 Using 'metadata' on raw images results in
-         *                                 preallocation=off.
-         *                                 Enum: off,metadata,falloc,full
-         * @param prune_backups            The retention options with shorter intervals
-         *                                 are processed first with --keep-last being
-         *                                 the very first one. Each option covers a
-         *                                 specific period of time. We say that backups
-         *                                 within this period are covered by this
-         *                                 option. The next option does not take care of
-         *                                 already covered backups and only considers
-         *                                 older backups.
-         * @param saferemove               Zero-out data when removing LVs.
-         * @param saferemove_stepsize      Wipe step size in MiB. It will be capped to
-         *                                 the maximum supported by the storage.
-         *                                 Enum: 1,2,4,8,16,32
-         * @param saferemove_throughput    Wipe throughput (cstream -t parameter value).
-         * @param server                   Server IP or DNS name.
-         * @param share                    CIFS share.
-         * @param shared                   Indicate that this is a single storage with
-         *                                 the same contents on all nodes (or all listed
-         *                                 in the 'nodes' option). It will not make the
-         *                                 contents of a local storage automatically
-         *                                 accessible to other nodes, it just marks an
-         *                                 already shared storage as such!
-         * @param skip_cert_verification   Disable TLS certificate verification, only
-         *                                 enable on fully trusted networks!
-         * @param smbversion               SMB protocol version. 'default' if not set,
-         *                                 negotiates the highest SMB2+ version
-         *                                 supported by both the client and server.
-         *                                 Enum: default,2.0,2.1,3,3.0,3.11
-         * @param snapshot_as_volume_chain Enable support for creating storage-vendor
-         *                                 agnostic snapshot through volume
-         *                                 backing-chains.
-         * @param sparse                   use sparse volumes
-         * @param subdir                   Subdir to mount.
-         * @param tagged_only              Only list logical volumes tagged with
-         *                                 'pve-vm-ID'.
-         * @param target                   iSCSI target.
-         * @param thinpool                 LVM thin pool LV name.
-         * @param username                 RBD Id.
-         * @param vgname                   Volume group name.
-         * @param zfs_base_path            Base path where to look for the created ZFS
-         *                                 block devices. Set automatically during
-         *                                 creation if not specified. Usually
-         *                                 '/dev/zvol'.
-         * @return Result
-         */
-
-        public Result create(String storage, String type, String authsupported, String base_, String blocksize,
-                String bwlimit, String comstar_hg, String comstar_tg, String content, String content_dirs,
-                Boolean create_base_path, Boolean create_subdirs, String data_pool, String datastore, Boolean disable,
-                String domain, String encryption_key, String export, String fingerprint, String format, String fs_name,
-                Boolean fuse, String is_mountpoint, String iscsiprovider, String keyring, Boolean krbd, String lio_tpg,
-                String master_pubkey, Integer max_protected_backups, Boolean mkdir, String monhost, String mountpoint,
-                String namespace_, Boolean nocow, String nodes, Boolean nowritecache, String options, String password,
-                String path, String pool, Integer port, String portal, String preallocation, String prune_backups,
-                Boolean saferemove, Integer saferemove_stepsize, String saferemove_throughput, String server,
-                String share, Boolean shared, Boolean skip_cert_verification, String smbversion,
-                Boolean snapshot_as_volume_chain, Boolean sparse, String subdir, Boolean tagged_only, String target,
-                String thinpool, String username, String vgname, String zfs_base_path) {
-            Map<String, Object> parameters = new HashMap<>();
-            parameters.put("storage", storage);
-            parameters.put("type", type);
-            parameters.put("authsupported", authsupported);
-            parameters.put("base", base_);
-            parameters.put("blocksize", blocksize);
-            parameters.put("bwlimit", bwlimit);
-            parameters.put("comstar_hg", comstar_hg);
-            parameters.put("comstar_tg", comstar_tg);
-            parameters.put("content", content);
-            parameters.put("content-dirs", content_dirs);
-            parameters.put("create-base-path", create_base_path);
-            parameters.put("create-subdirs", create_subdirs);
-            parameters.put("data-pool", data_pool);
-            parameters.put("datastore", datastore);
-            parameters.put("disable", disable);
-            parameters.put("domain", domain);
-            parameters.put("encryption-key", encryption_key);
-            parameters.put("export", export);
-            parameters.put("fingerprint", fingerprint);
-            parameters.put("format", format);
-            parameters.put("fs-name", fs_name);
-            parameters.put("fuse", fuse);
-            parameters.put("is_mountpoint", is_mountpoint);
-            parameters.put("iscsiprovider", iscsiprovider);
-            parameters.put("keyring", keyring);
-            parameters.put("krbd", krbd);
-            parameters.put("lio_tpg", lio_tpg);
-            parameters.put("master-pubkey", master_pubkey);
-            parameters.put("max-protected-backups", max_protected_backups);
-            parameters.put("mkdir", mkdir);
-            parameters.put("monhost", monhost);
-            parameters.put("mountpoint", mountpoint);
-            parameters.put("namespace", namespace_);
-            parameters.put("nocow", nocow);
-            parameters.put("nodes", nodes);
-            parameters.put("nowritecache", nowritecache);
-            parameters.put("options", options);
-            parameters.put("password", password);
-            parameters.put("path", path);
-            parameters.put("pool", pool);
-            parameters.put("port", port);
-            parameters.put("portal", portal);
-            parameters.put("preallocation", preallocation);
-            parameters.put("prune-backups", prune_backups);
-            parameters.put("saferemove", saferemove);
-            parameters.put("saferemove-stepsize", saferemove_stepsize);
-            parameters.put("saferemove_throughput", saferemove_throughput);
-            parameters.put("server", server);
-            parameters.put("share", share);
-            parameters.put("shared", shared);
-            parameters.put("skip-cert-verification", skip_cert_verification);
-            parameters.put("smbversion", smbversion);
-            parameters.put("snapshot-as-volume-chain", snapshot_as_volume_chain);
-            parameters.put("sparse", sparse);
-            parameters.put("subdir", subdir);
-            parameters.put("tagged_only", tagged_only);
-            parameters.put("target", target);
-            parameters.put("thinpool", thinpool);
-            parameters.put("username", username);
-            parameters.put("vgname", vgname);
-            parameters.put("zfs-base-path", zfs_base_path);
-            return client.create("/storage", parameters);
-        }
-
-        /**
-         * Create a new storage.
-         * 
-         * @param storage The storage identifier.
-         * @param type    Storage type.
-         *                Enum:
-         *                btrfs,cephfs,cifs,dir,esxi,iscsi,iscsidirect,lvm,lvmthin,nfs,pbs,rbd,zfs,zfspool
-         * @return Result
-         */
-
-        public Result create(String storage, String type) {
-            Map<String, Object> parameters = new HashMap<>();
-            parameters.put("storage", storage);
-            parameters.put("type", type);
-            return client.create("/storage", parameters);
-        }
-
-    }
-
-    public class PVEAccess {
-        private final PveClient client;
-
-        protected PVEAccess(PveClient client) {
-            this.client = client;
-
-        }
-
-        private PVEUsers users;
-
-        public PVEUsers getUsers() {
-            return users == null ? (users = new PVEUsers(client)) : users;
-        }
-
-        private PVEGroups groups;
-
-        public PVEGroups getGroups() {
-            return groups == null ? (groups = new PVEGroups(client)) : groups;
-        }
-
-        private PVERoles roles;
-
-        public PVERoles getRoles() {
-            return roles == null ? (roles = new PVERoles(client)) : roles;
-        }
-
-        private PVEAcl acl;
-
-        public PVEAcl getAcl() {
-            return acl == null ? (acl = new PVEAcl(client)) : acl;
-        }
-
-        private PVEDomains domains;
-
-        public PVEDomains getDomains() {
-            return domains == null ? (domains = new PVEDomains(client)) : domains;
-        }
-
-        private PVEOpenid openid;
-
-        public PVEOpenid getOpenid() {
-            return openid == null ? (openid = new PVEOpenid(client)) : openid;
-        }
-
-        private PVETfa tfa;
-
-        public PVETfa getTfa() {
-            return tfa == null ? (tfa = new PVETfa(client)) : tfa;
-        }
-
-        private PVETicket ticket;
-
-        public PVETicket getTicket() {
-            return ticket == null ? (ticket = new PVETicket(client)) : ticket;
-        }
-
-        private PVEVncticket vncticket;
-
-        public PVEVncticket getVncticket() {
-            return vncticket == null ? (vncticket = new PVEVncticket(client)) : vncticket;
-        }
-
-        private PVEPassword password;
-
-        public PVEPassword getPassword() {
-            return password == null ? (password = new PVEPassword(client)) : password;
-        }
-
-        private PVEPermissions permissions;
-
-        public PVEPermissions getPermissions() {
-            return permissions == null ? (permissions = new PVEPermissions(client)) : permissions;
-        }
-
-        public class PVEUsers {
+        public class PVEStorage {
             private final PveClient client;
 
-            protected PVEUsers(PveClient client) {
+            protected PVEStorage(PveClient client) {
                 this.client = client;
 
             }
 
-            public PVEUseridItem get(Object userid) {
-                return new PVEUseridItem(client, userid);
+            private PVEPlugin plugin;
+
+            public PVEPlugin getPlugin() {
+                return plugin == null ? (plugin = new PVEPlugin(client)) : plugin;
             }
 
-            public class PVEUseridItem {
+            public class PVEPlugin {
                 private final PveClient client;
-                private final Object userid;
 
-                protected PVEUseridItem(PveClient client, Object userid) {
+                protected PVEPlugin(PveClient client) {
                     this.client = client;
-                    this.userid = userid;
+
                 }
 
-                private PVETfa tfa;
-
-                public PVETfa getTfa() {
-                    return tfa == null ? (tfa = new PVETfa(client, this.userid)) : tfa;
+                public PVETypeItem get(Object type) {
+                    return new PVETypeItem(client, type);
                 }
 
-                private PVEUnlockTfa unlockTfa;
-
-                public PVEUnlockTfa getUnlockTfa() {
-                    return unlockTfa == null ? (unlockTfa = new PVEUnlockTfa(client, this.userid)) : unlockTfa;
-                }
-
-                private PVEToken token;
-
-                public PVEToken getToken() {
-                    return token == null ? (token = new PVEToken(client, this.userid)) : token;
-                }
-
-                public class PVETfa {
+                public class PVETypeItem {
                     private final PveClient client;
-                    private final Object userid;
+                    private final Object type;
 
-                    protected PVETfa(PveClient client, Object userid) {
+                    protected PVETypeItem(PveClient client, Object type) {
                         this.client = client;
-                        this.userid = userid;
+                        this.type = type;
                     }
 
                     /**
-                     * Get user TFA types (Personal and Realm).
-                     * 
-                     * @param multiple Request all entries as an array.
-                     * @return Result
-                     */
-
-                    public Result readUserTfaType(Boolean multiple) {
-                        Map<String, Object> parameters = new HashMap<>();
-                        parameters.put("multiple", multiple);
-                        return client.get("/access/users/" + this.userid + "/tfa", parameters);
-                    }
-
-                    /**
-                     * Get user TFA types (Personal and Realm).
+                     * Fetch metadata of a storage plugin.
                      * 
                      * @return Result
                      */
 
-                    public Result readUserTfaType() {
-                        return client.get("/access/users/" + this.userid + "/tfa", null);
-                    }
-
-                }
-
-                public class PVEUnlockTfa {
-                    private final PveClient client;
-                    private final Object userid;
-
-                    protected PVEUnlockTfa(PveClient client, Object userid) {
-                        this.client = client;
-                        this.userid = userid;
-                    }
-
-                    /**
-                     * Unlock a user's TFA authentication.
-                     * 
-                     * @return Result
-                     */
-
-                    public Result unlockTfa() {
-                        return client.set("/access/users/" + this.userid + "/unlock-tfa", null);
-                    }
-
-                }
-
-                public class PVEToken {
-                    private final PveClient client;
-                    private final Object userid;
-
-                    protected PVEToken(PveClient client, Object userid) {
-                        this.client = client;
-                        this.userid = userid;
-                    }
-
-                    public PVETokenidItem get(Object tokenid) {
-                        return new PVETokenidItem(client, this.userid, tokenid);
-                    }
-
-                    public class PVETokenidItem {
-                        private final PveClient client;
-                        private final Object userid;
-                        private final Object tokenid;
-
-                        protected PVETokenidItem(PveClient client, Object userid, Object tokenid) {
-                            this.client = client;
-                            this.userid = userid;
-                            this.tokenid = tokenid;
-                        }
-
-                        /**
-                         * Remove API token for a specific user.
-                         * 
-                         * @return Result
-                         */
-
-                        public Result removeToken() {
-                            return client.delete("/access/users/" + this.userid + "/token/" + this.tokenid + "", null);
-                        }
-
-                        /**
-                         * Get specific API token information.
-                         * 
-                         * @return Result
-                         */
-
-                        public Result readToken() {
-                            return client.get("/access/users/" + this.userid + "/token/" + this.tokenid + "", null);
-                        }
-
-                        /**
-                         * Generate a new API token for a specific user. NOTE: returns API token value,
-                         * which needs to be stored as it cannot be retrieved afterwards!
-                         * 
-                         * @param comment
-                         * @param expire  API token expiration date (seconds since epoch). '0' means no
-                         *                expiration date.
-                         * @param privsep Restrict API token privileges with separate ACLs (default), or
-                         *                give full privileges of corresponding user.
-                         * @return Result
-                         */
-
-                        public Result generateToken(String comment, Integer expire, Boolean privsep) {
-                            Map<String, Object> parameters = new HashMap<>();
-                            parameters.put("comment", comment);
-                            parameters.put("expire", expire);
-                            parameters.put("privsep", privsep);
-                            return client.create("/access/users/" + this.userid + "/token/" + this.tokenid + "",
-                                    parameters);
-                        }
-
-                        /**
-                         * Generate a new API token for a specific user. NOTE: returns API token value,
-                         * which needs to be stored as it cannot be retrieved afterwards!
-                         * 
-                         * @return Result
-                         */
-
-                        public Result generateToken() {
-                            return client.create("/access/users/" + this.userid + "/token/" + this.tokenid + "", null);
-                        }
-
-                        /**
-                         * Update API token for a specific user. NOTE: when 'regenerate' is set, the
-                         * returned token value needs to be stored as it cannot be retrieved afterwards!
-                         * 
-                         * @param comment
-                         * @param delete     A list of settings you want to delete.
-                         * @param expire     API token expiration date (seconds since epoch). '0' means
-                         *                   no expiration date.
-                         * @param privsep    Restrict API token privileges with separate ACLs (default),
-                         *                   or give full privileges of corresponding user.
-                         * @param regenerate Regenerate the token's secret value. All users of the
-                         *                   previous secret will lose access after this operation.
-                         * @return Result
-                         */
-
-                        public Result updateTokenInfo(String comment, String delete, Integer expire, Boolean privsep,
-                                Boolean regenerate) {
-                            Map<String, Object> parameters = new HashMap<>();
-                            parameters.put("comment", comment);
-                            parameters.put("delete", delete);
-                            parameters.put("expire", expire);
-                            parameters.put("privsep", privsep);
-                            parameters.put("regenerate", regenerate);
-                            return client.set("/access/users/" + this.userid + "/token/" + this.tokenid + "",
-                                    parameters);
-                        }
-
-                        /**
-                         * Update API token for a specific user. NOTE: when 'regenerate' is set, the
-                         * returned token value needs to be stored as it cannot be retrieved afterwards!
-                         * 
-                         * @return Result
-                         */
-
-                        public Result updateTokenInfo() {
-                            return client.set("/access/users/" + this.userid + "/token/" + this.tokenid + "", null);
-                        }
-
-                    }
-
-                    /**
-                     * Get user API tokens.
-                     * 
-                     * @return Result
-                     */
-
-                    public Result tokenIndex() {
-                        return client.get("/access/users/" + this.userid + "/token", null);
+                    public Result info() {
+                        return client.get("/plugins/storage/plugin/" + this.type + "", null);
                     }
 
                 }
 
                 /**
-                 * Delete user.
+                 * List all available storage plugins and their metadata.
                  * 
+                 * @param origin Only list plugins of this origin.
+                 *               Enum: builtin,custom
                  * @return Result
                  */
 
-                public Result deleteUser() {
-                    return client.delete("/access/users/" + this.userid + "", null);
-                }
-
-                /**
-                 * Get user configuration.
-                 * 
-                 * @return Result
-                 */
-
-                public Result readUser() {
-                    return client.get("/access/users/" + this.userid + "", null);
-                }
-
-                /**
-                 * Update user configuration.
-                 * 
-                 * @param append
-                 * @param comment
-                 * @param email
-                 * @param enable    Enable the account (default). You can set this to '0' to
-                 *                  disable the account
-                 * @param expire    Account expiration date (seconds since epoch). '0' means no
-                 *                  expiration date.
-                 * @param firstname
-                 * @param groups
-                 * @param keys      Keys for two factor auth (yubico).
-                 * @param lastname
-                 * @return Result
-                 */
-
-                public Result updateUser(Boolean append, String comment, String email, Boolean enable, Integer expire,
-                        String firstname, String groups, String keys, String lastname) {
+                public Result index(String origin) {
                     Map<String, Object> parameters = new HashMap<>();
-                    parameters.put("append", append);
-                    parameters.put("comment", comment);
-                    parameters.put("email", email);
-                    parameters.put("enable", enable);
-                    parameters.put("expire", expire);
-                    parameters.put("firstname", firstname);
-                    parameters.put("groups", groups);
-                    parameters.put("keys", keys);
-                    parameters.put("lastname", lastname);
-                    return client.set("/access/users/" + this.userid + "", parameters);
+                    parameters.put("origin", origin);
+                    return client.get("/plugins/storage/plugin", parameters);
                 }
 
                 /**
-                 * Update user configuration.
+                 * List all available storage plugins and their metadata.
                  * 
                  * @return Result
                  */
 
-                public Result updateUser() {
-                    return client.set("/access/users/" + this.userid + "", null);
-                }
-
-            }
-
-            /**
-             * User index.
-             * 
-             * @param enabled Optional filter for enable property.
-             * @param full    Include group and token information.
-             * @return Result
-             */
-
-            public Result index(Boolean enabled, Boolean full) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("enabled", enabled);
-                parameters.put("full", full);
-                return client.get("/access/users", parameters);
-            }
-
-            /**
-             * User index.
-             * 
-             * @return Result
-             */
-
-            public Result index() {
-                return client.get("/access/users", null);
-            }
-
-            /**
-             * Create new user.
-             * 
-             * @param userid    Full User ID, in the `name@realm` format.
-             * @param comment
-             * @param email
-             * @param enable    Enable the account (default). You can set this to '0' to
-             *                  disable the account
-             * @param expire    Account expiration date (seconds since epoch). '0' means no
-             *                  expiration date.
-             * @param firstname
-             * @param groups
-             * @param keys      Keys for two factor auth (yubico).
-             * @param lastname
-             * @param password  Initial password.
-             * @return Result
-             */
-
-            public Result createUser(String userid, String comment, String email, Boolean enable, Integer expire,
-                    String firstname, String groups, String keys, String lastname, String password) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("userid", userid);
-                parameters.put("comment", comment);
-                parameters.put("email", email);
-                parameters.put("enable", enable);
-                parameters.put("expire", expire);
-                parameters.put("firstname", firstname);
-                parameters.put("groups", groups);
-                parameters.put("keys", keys);
-                parameters.put("lastname", lastname);
-                parameters.put("password", password);
-                return client.create("/access/users", parameters);
-            }
-
-            /**
-             * Create new user.
-             * 
-             * @param userid Full User ID, in the `name@realm` format.
-             * @return Result
-             */
-
-            public Result createUser(String userid) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("userid", userid);
-                return client.create("/access/users", parameters);
-            }
-
-        }
-
-        public class PVEGroups {
-            private final PveClient client;
-
-            protected PVEGroups(PveClient client) {
-                this.client = client;
-
-            }
-
-            public PVEGroupidItem get(Object groupid) {
-                return new PVEGroupidItem(client, groupid);
-            }
-
-            public class PVEGroupidItem {
-                private final PveClient client;
-                private final Object groupid;
-
-                protected PVEGroupidItem(PveClient client, Object groupid) {
-                    this.client = client;
-                    this.groupid = groupid;
-                }
-
-                /**
-                 * Delete group.
-                 * 
-                 * @return Result
-                 */
-
-                public Result deleteGroup() {
-                    return client.delete("/access/groups/" + this.groupid + "", null);
-                }
-
-                /**
-                 * Get group configuration.
-                 * 
-                 * @return Result
-                 */
-
-                public Result readGroup() {
-                    return client.get("/access/groups/" + this.groupid + "", null);
-                }
-
-                /**
-                 * Update group data.
-                 * 
-                 * @param comment
-                 * @return Result
-                 */
-
-                public Result updateGroup(String comment) {
-                    Map<String, Object> parameters = new HashMap<>();
-                    parameters.put("comment", comment);
-                    return client.set("/access/groups/" + this.groupid + "", parameters);
-                }
-
-                /**
-                 * Update group data.
-                 * 
-                 * @return Result
-                 */
-
-                public Result updateGroup() {
-                    return client.set("/access/groups/" + this.groupid + "", null);
-                }
-
-            }
-
-            /**
-             * Group index.
-             * 
-             * @return Result
-             */
-
-            public Result index() {
-                return client.get("/access/groups", null);
-            }
-
-            /**
-             * Create new group.
-             * 
-             * @param groupid
-             * @param comment
-             * @return Result
-             */
-
-            public Result createGroup(String groupid, String comment) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("groupid", groupid);
-                parameters.put("comment", comment);
-                return client.create("/access/groups", parameters);
-            }
-
-            /**
-             * Create new group.
-             * 
-             * @param groupid
-             * @return Result
-             */
-
-            public Result createGroup(String groupid) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("groupid", groupid);
-                return client.create("/access/groups", parameters);
-            }
-
-        }
-
-        public class PVERoles {
-            private final PveClient client;
-
-            protected PVERoles(PveClient client) {
-                this.client = client;
-
-            }
-
-            public PVERoleidItem get(Object roleid) {
-                return new PVERoleidItem(client, roleid);
-            }
-
-            public class PVERoleidItem {
-                private final PveClient client;
-                private final Object roleid;
-
-                protected PVERoleidItem(PveClient client, Object roleid) {
-                    this.client = client;
-                    this.roleid = roleid;
-                }
-
-                /**
-                 * Delete role.
-                 * 
-                 * @return Result
-                 */
-
-                public Result deleteRole() {
-                    return client.delete("/access/roles/" + this.roleid + "", null);
-                }
-
-                /**
-                 * Get role configuration.
-                 * 
-                 * @return Result
-                 */
-
-                public Result readRole() {
-                    return client.get("/access/roles/" + this.roleid + "", null);
-                }
-
-                /**
-                 * Update an existing role.
-                 * 
-                 * @param append
-                 * @param privs
-                 * @return Result
-                 */
-
-                public Result updateRole(Boolean append, String privs) {
-                    Map<String, Object> parameters = new HashMap<>();
-                    parameters.put("append", append);
-                    parameters.put("privs", privs);
-                    return client.set("/access/roles/" + this.roleid + "", parameters);
-                }
-
-                /**
-                 * Update an existing role.
-                 * 
-                 * @return Result
-                 */
-
-                public Result updateRole() {
-                    return client.set("/access/roles/" + this.roleid + "", null);
-                }
-
-            }
-
-            /**
-             * Role index.
-             * 
-             * @return Result
-             */
-
-            public Result index() {
-                return client.get("/access/roles", null);
-            }
-
-            /**
-             * Create new role.
-             * 
-             * @param roleid
-             * @param privs
-             * @return Result
-             */
-
-            public Result createRole(String roleid, String privs) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("roleid", roleid);
-                parameters.put("privs", privs);
-                return client.create("/access/roles", parameters);
-            }
-
-            /**
-             * Create new role.
-             * 
-             * @param roleid
-             * @return Result
-             */
-
-            public Result createRole(String roleid) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("roleid", roleid);
-                return client.create("/access/roles", parameters);
-            }
-
-        }
-
-        public class PVEAcl {
-            private final PveClient client;
-
-            protected PVEAcl(PveClient client) {
-                this.client = client;
-
-            }
-
-            /**
-             * Get Access Control List (ACLs).
-             * 
-             * @return Result
-             */
-
-            public Result readAcl() {
-                return client.get("/access/acl", null);
-            }
-
-            /**
-             * Update Access Control List (add or remove permissions).
-             * 
-             * @param path      Access control path
-             * @param roles     List of roles.
-             * @param delete    Remove permissions (instead of adding it).
-             * @param groups    List of groups.
-             * @param propagate Allow to propagate (inherit) permissions.
-             * @param tokens    List of API tokens.
-             * @param users     List of users.
-             * @return Result
-             */
-
-            public Result updateAcl(String path, String roles, Boolean delete, String groups, Boolean propagate,
-                    String tokens, String users) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("path", path);
-                parameters.put("roles", roles);
-                parameters.put("delete", delete);
-                parameters.put("groups", groups);
-                parameters.put("propagate", propagate);
-                parameters.put("tokens", tokens);
-                parameters.put("users", users);
-                return client.set("/access/acl", parameters);
-            }
-
-            /**
-             * Update Access Control List (add or remove permissions).
-             * 
-             * @param path  Access control path
-             * @param roles List of roles.
-             * @return Result
-             */
-
-            public Result updateAcl(String path, String roles) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("path", path);
-                parameters.put("roles", roles);
-                return client.set("/access/acl", parameters);
-            }
-
-        }
-
-        public class PVEDomains {
-            private final PveClient client;
-
-            protected PVEDomains(PveClient client) {
-                this.client = client;
-
-            }
-
-            public PVERealmItem get(Object realm) {
-                return new PVERealmItem(client, realm);
-            }
-
-            public class PVERealmItem {
-                private final PveClient client;
-                private final Object realm;
-
-                protected PVERealmItem(PveClient client, Object realm) {
-                    this.client = client;
-                    this.realm = realm;
-                }
-
-                private PVESync sync;
-
-                public PVESync getSync() {
-                    return sync == null ? (sync = new PVESync(client, this.realm)) : sync;
-                }
-
-                public class PVESync {
-                    private final PveClient client;
-                    private final Object realm;
-
-                    protected PVESync(PveClient client, Object realm) {
-                        this.client = client;
-                        this.realm = realm;
-                    }
-
-                    /**
-                     * Syncs users and/or groups from the configured LDAP to user.cfg. NOTE: Synced
-                     * groups will have the name 'name-$realm', so make sure those groups do not
-                     * exist to prevent overwriting.
-                     * 
-                     * @param dry_run         If set, does not write anything.
-                     * @param enable_new      Enable newly synced users immediately.
-                     * @param full            DEPRECATED: use 'remove-vanished' instead. If set,
-                     *                        uses the LDAP Directory as source of truth, deleting
-                     *                        users or groups not returned from the sync and
-                     *                        removing all locally modified properties of synced
-                     *                        users. If not set, only syncs information which is
-                     *                        present in the synced data, and does not delete or
-                     *                        modify anything else.
-                     * @param purge           DEPRECATED: use 'remove-vanished' instead. Remove ACLs
-                     *                        for users or groups which were removed from the config
-                     *                        during a sync.
-                     * @param remove_vanished A semicolon-separated list of things to remove when
-                     *                        they or the user vanishes during a sync. The following
-                     *                        values are possible: 'entry' removes the user/group
-                     *                        when not returned from the sync. 'properties' removes
-                     *                        the set properties on existing user/group that do not
-                     *                        appear in the source (even custom ones). 'acl' removes
-                     *                        acls when the user/group is not returned from the
-                     *                        sync. Instead of a list it also can be 'none' (the
-                     *                        default).
-                     * @param scope           Select what to sync.
-                     *                        Enum: users,groups,both
-                     * @return Result
-                     */
-
-                    public Result sync(Boolean dry_run, Boolean enable_new, Boolean full, Boolean purge,
-                            String remove_vanished, String scope) {
-                        Map<String, Object> parameters = new HashMap<>();
-                        parameters.put("dry-run", dry_run);
-                        parameters.put("enable-new", enable_new);
-                        parameters.put("full", full);
-                        parameters.put("purge", purge);
-                        parameters.put("remove-vanished", remove_vanished);
-                        parameters.put("scope", scope);
-                        return client.create("/access/domains/" + this.realm + "/sync", parameters);
-                    }
-
-                    /**
-                     * Syncs users and/or groups from the configured LDAP to user.cfg. NOTE: Synced
-                     * groups will have the name 'name-$realm', so make sure those groups do not
-                     * exist to prevent overwriting.
-                     * 
-                     * @return Result
-                     */
-
-                    public Result sync() {
-                        return client.create("/access/domains/" + this.realm + "/sync", null);
-                    }
-
-                }
-
-                /**
-                 * Delete an authentication server.
-                 * 
-                 * @return Result
-                 */
-
-                public Result delete() {
-                    return client.delete("/access/domains/" + this.realm + "", null);
-                }
-
-                /**
-                 * Get auth server configuration.
-                 * 
-                 * @return Result
-                 */
-
-                public Result read() {
-                    return client.get("/access/domains/" + this.realm + "", null);
-                }
-
-                /**
-                 * Update authentication server settings.
-                 * 
-                 * @param acr_values            Specifies the Authentication Context Class
-                 *                              Reference values that theAuthorization Server is
-                 *                              being requested to use for the Auth Request.
-                 * @param audiences             A list of audiences that the OpenID Issuer may
-                 *                              include that are accepted in addition to
-                 *                              'client-id'.
-                 * @param autocreate            Automatically create users if they do not exist.
-                 * @param base_dn               LDAP base domain name
-                 * @param bind_dn               LDAP bind domain name
-                 * @param capath                Path to the CA certificate store
-                 * @param case_sensitive        username is case-sensitive
-                 * @param cert                  Path to the client certificate
-                 * @param certkey               Path to the client certificate key
-                 * @param check_connection      Check bind connection to the server.
-                 * @param client_id             OpenID Client ID
-                 * @param client_key            OpenID Client Key
-                 * @param comment               Description.
-                 * @param default_              Use this as default realm
-                 * @param delete                A list of settings you want to delete.
-                 * @param digest                Prevent changes if current configuration file
-                 *                              has a different digest. This can be used to
-                 *                              prevent concurrent modifications.
-                 * @param domain                AD domain name
-                 * @param filter                LDAP filter for user sync.
-                 * @param group_classes         The objectclasses for groups.
-                 * @param group_dn              LDAP base domain name for group sync. If not
-                 *                              set, the base_dn will be used.
-                 * @param group_filter          LDAP filter for group sync.
-                 * @param group_name_attr       LDAP attribute representing a groups name. If
-                 *                              not set or found, the first value of the DN will
-                 *                              be used as name.
-                 * @param groups_autocreate     Automatically create groups if they do not
-                 *                              exist.
-                 * @param groups_claim          OpenID claim used to retrieve groups with.
-                 * @param groups_overwrite      All groups will be overwritten for the user on
-                 *                              login.
-                 * @param issuer_url            OpenID Issuer Url
-                 * @param mode                  LDAP protocol mode.
-                 *                              Enum: ldap,ldaps,ldap+starttls
-                 * @param password              LDAP bind password. Will be stored in
-                 *                              '/etc/pve/priv/realm/&lt;REALM&gt;.pw'.
-                 * @param port                  Server port.
-                 * @param prompt                Specifies whether the Authorization Server
-                 *                              prompts the End-User for reauthentication and
-                 *                              consent.
-                 * @param query_userinfo        Enables querying the userinfo endpoint for
-                 *                              claims values.
-                 * @param scopes                Specifies the scopes (user details) that should
-                 *                              be authorized and returned, for example 'email'
-                 *                              or 'profile'.
-                 * @param secure                Use secure LDAPS protocol. DEPRECATED: use
-                 *                              'mode' instead.
-                 * @param server1               Server IP address (or DNS name)
-                 * @param server2               Fallback Server IP address (or DNS name)
-                 * @param sslversion            LDAPS TLS/SSL version. It's not recommended to
-                 *                              use version older than 1.2!
-                 *                              Enum: tlsv1,tlsv1_1,tlsv1_2,tlsv1_3
-                 * @param sync_defaults_options The default options for behavior of
-                 *                              synchronizations.
-                 * @param sync_attributes       Comma separated list of key=value pairs for
-                 *                              specifying which LDAP attributes map to which
-                 *                              PVE user field. For example, to map the LDAP
-                 *                              attribute 'mail' to PVEs 'email', write
-                 *                              'email=mail'. By default, each PVE user field is
-                 *                              represented by an LDAP attribute of the same
-                 *                              name.
-                 * @param tfa                   Use Two-factor authentication.
-                 * @param user_attr             LDAP user attribute name
-                 * @param user_classes          The objectclasses for users.
-                 * @param verify                Verify the server's SSL certificate
-                 * @return Result
-                 */
-
-                public Result update(String acr_values, String audiences, Boolean autocreate, String base_dn,
-                        String bind_dn, String capath, Boolean case_sensitive, String cert, String certkey,
-                        Boolean check_connection, String client_id, String client_key, String comment, Boolean default_,
-                        String delete, String digest, String domain, String filter, String group_classes,
-                        String group_dn, String group_filter, String group_name_attr, Boolean groups_autocreate,
-                        String groups_claim, Boolean groups_overwrite, String issuer_url, String mode, String password,
-                        Integer port, String prompt, Boolean query_userinfo, String scopes, Boolean secure,
-                        String server1, String server2, String sslversion, String sync_defaults_options,
-                        String sync_attributes, String tfa, String user_attr, String user_classes, Boolean verify) {
-                    Map<String, Object> parameters = new HashMap<>();
-                    parameters.put("acr-values", acr_values);
-                    parameters.put("audiences", audiences);
-                    parameters.put("autocreate", autocreate);
-                    parameters.put("base_dn", base_dn);
-                    parameters.put("bind_dn", bind_dn);
-                    parameters.put("capath", capath);
-                    parameters.put("case-sensitive", case_sensitive);
-                    parameters.put("cert", cert);
-                    parameters.put("certkey", certkey);
-                    parameters.put("check-connection", check_connection);
-                    parameters.put("client-id", client_id);
-                    parameters.put("client-key", client_key);
-                    parameters.put("comment", comment);
-                    parameters.put("default", default_);
-                    parameters.put("delete", delete);
-                    parameters.put("digest", digest);
-                    parameters.put("domain", domain);
-                    parameters.put("filter", filter);
-                    parameters.put("group_classes", group_classes);
-                    parameters.put("group_dn", group_dn);
-                    parameters.put("group_filter", group_filter);
-                    parameters.put("group_name_attr", group_name_attr);
-                    parameters.put("groups-autocreate", groups_autocreate);
-                    parameters.put("groups-claim", groups_claim);
-                    parameters.put("groups-overwrite", groups_overwrite);
-                    parameters.put("issuer-url", issuer_url);
-                    parameters.put("mode", mode);
-                    parameters.put("password", password);
-                    parameters.put("port", port);
-                    parameters.put("prompt", prompt);
-                    parameters.put("query-userinfo", query_userinfo);
-                    parameters.put("scopes", scopes);
-                    parameters.put("secure", secure);
-                    parameters.put("server1", server1);
-                    parameters.put("server2", server2);
-                    parameters.put("sslversion", sslversion);
-                    parameters.put("sync-defaults-options", sync_defaults_options);
-                    parameters.put("sync_attributes", sync_attributes);
-                    parameters.put("tfa", tfa);
-                    parameters.put("user_attr", user_attr);
-                    parameters.put("user_classes", user_classes);
-                    parameters.put("verify", verify);
-                    return client.set("/access/domains/" + this.realm + "", parameters);
-                }
-
-                /**
-                 * Update authentication server settings.
-                 * 
-                 * @return Result
-                 */
-
-                public Result update() {
-                    return client.set("/access/domains/" + this.realm + "", null);
-                }
-
-            }
-
-            /**
-             * Authentication domain index.
-             * 
-             * @return Result
-             */
-
-            public Result index() {
-                return client.get("/access/domains", null);
-            }
-
-            /**
-             * Add an authentication server.
-             * 
-             * @param realm                 Authentication domain ID
-             * @param type                  Realm type.
-             *                              Enum: ad,ldap,openid,pam,pve
-             * @param acr_values            Specifies the Authentication Context Class
-             *                              Reference values that theAuthorization Server is
-             *                              being requested to use for the Auth Request.
-             * @param audiences             A list of audiences that the OpenID Issuer may
-             *                              include that are accepted in addition to
-             *                              'client-id'.
-             * @param autocreate            Automatically create users if they do not exist.
-             * @param base_dn               LDAP base domain name
-             * @param bind_dn               LDAP bind domain name
-             * @param capath                Path to the CA certificate store
-             * @param case_sensitive        username is case-sensitive
-             * @param cert                  Path to the client certificate
-             * @param certkey               Path to the client certificate key
-             * @param check_connection      Check bind connection to the server.
-             * @param client_id             OpenID Client ID
-             * @param client_key            OpenID Client Key
-             * @param comment               Description.
-             * @param default_              Use this as default realm
-             * @param domain                AD domain name
-             * @param filter                LDAP filter for user sync.
-             * @param group_classes         The objectclasses for groups.
-             * @param group_dn              LDAP base domain name for group sync. If not
-             *                              set, the base_dn will be used.
-             * @param group_filter          LDAP filter for group sync.
-             * @param group_name_attr       LDAP attribute representing a groups name. If
-             *                              not set or found, the first value of the DN will
-             *                              be used as name.
-             * @param groups_autocreate     Automatically create groups if they do not
-             *                              exist.
-             * @param groups_claim          OpenID claim used to retrieve groups with.
-             * @param groups_overwrite      All groups will be overwritten for the user on
-             *                              login.
-             * @param issuer_url            OpenID Issuer Url
-             * @param mode                  LDAP protocol mode.
-             *                              Enum: ldap,ldaps,ldap+starttls
-             * @param password              LDAP bind password. Will be stored in
-             *                              '/etc/pve/priv/realm/&lt;REALM&gt;.pw'.
-             * @param port                  Server port.
-             * @param prompt                Specifies whether the Authorization Server
-             *                              prompts the End-User for reauthentication and
-             *                              consent.
-             * @param query_userinfo        Enables querying the userinfo endpoint for
-             *                              claims values.
-             * @param scopes                Specifies the scopes (user details) that should
-             *                              be authorized and returned, for example 'email'
-             *                              or 'profile'.
-             * @param secure                Use secure LDAPS protocol. DEPRECATED: use
-             *                              'mode' instead.
-             * @param server1               Server IP address (or DNS name)
-             * @param server2               Fallback Server IP address (or DNS name)
-             * @param sslversion            LDAPS TLS/SSL version. It's not recommended to
-             *                              use version older than 1.2!
-             *                              Enum: tlsv1,tlsv1_1,tlsv1_2,tlsv1_3
-             * @param sync_defaults_options The default options for behavior of
-             *                              synchronizations.
-             * @param sync_attributes       Comma separated list of key=value pairs for
-             *                              specifying which LDAP attributes map to which
-             *                              PVE user field. For example, to map the LDAP
-             *                              attribute 'mail' to PVEs 'email', write
-             *                              'email=mail'. By default, each PVE user field is
-             *                              represented by an LDAP attribute of the same
-             *                              name.
-             * @param tfa                   Use Two-factor authentication.
-             * @param user_attr             LDAP user attribute name
-             * @param user_classes          The objectclasses for users.
-             * @param username_claim        OpenID claim used to generate the unique
-             *                              username.
-             * @param verify                Verify the server's SSL certificate
-             * @return Result
-             */
-
-            public Result create(String realm, String type, String acr_values, String audiences, Boolean autocreate,
-                    String base_dn, String bind_dn, String capath, Boolean case_sensitive, String cert, String certkey,
-                    Boolean check_connection, String client_id, String client_key, String comment, Boolean default_,
-                    String domain, String filter, String group_classes, String group_dn, String group_filter,
-                    String group_name_attr, Boolean groups_autocreate, String groups_claim, Boolean groups_overwrite,
-                    String issuer_url, String mode, String password, Integer port, String prompt,
-                    Boolean query_userinfo, String scopes, Boolean secure, String server1, String server2,
-                    String sslversion, String sync_defaults_options, String sync_attributes, String tfa,
-                    String user_attr, String user_classes, String username_claim, Boolean verify) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("realm", realm);
-                parameters.put("type", type);
-                parameters.put("acr-values", acr_values);
-                parameters.put("audiences", audiences);
-                parameters.put("autocreate", autocreate);
-                parameters.put("base_dn", base_dn);
-                parameters.put("bind_dn", bind_dn);
-                parameters.put("capath", capath);
-                parameters.put("case-sensitive", case_sensitive);
-                parameters.put("cert", cert);
-                parameters.put("certkey", certkey);
-                parameters.put("check-connection", check_connection);
-                parameters.put("client-id", client_id);
-                parameters.put("client-key", client_key);
-                parameters.put("comment", comment);
-                parameters.put("default", default_);
-                parameters.put("domain", domain);
-                parameters.put("filter", filter);
-                parameters.put("group_classes", group_classes);
-                parameters.put("group_dn", group_dn);
-                parameters.put("group_filter", group_filter);
-                parameters.put("group_name_attr", group_name_attr);
-                parameters.put("groups-autocreate", groups_autocreate);
-                parameters.put("groups-claim", groups_claim);
-                parameters.put("groups-overwrite", groups_overwrite);
-                parameters.put("issuer-url", issuer_url);
-                parameters.put("mode", mode);
-                parameters.put("password", password);
-                parameters.put("port", port);
-                parameters.put("prompt", prompt);
-                parameters.put("query-userinfo", query_userinfo);
-                parameters.put("scopes", scopes);
-                parameters.put("secure", secure);
-                parameters.put("server1", server1);
-                parameters.put("server2", server2);
-                parameters.put("sslversion", sslversion);
-                parameters.put("sync-defaults-options", sync_defaults_options);
-                parameters.put("sync_attributes", sync_attributes);
-                parameters.put("tfa", tfa);
-                parameters.put("user_attr", user_attr);
-                parameters.put("user_classes", user_classes);
-                parameters.put("username-claim", username_claim);
-                parameters.put("verify", verify);
-                return client.create("/access/domains", parameters);
-            }
-
-            /**
-             * Add an authentication server.
-             * 
-             * @param realm Authentication domain ID
-             * @param type  Realm type.
-             *              Enum: ad,ldap,openid,pam,pve
-             * @return Result
-             */
-
-            public Result create(String realm, String type) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("realm", realm);
-                parameters.put("type", type);
-                return client.create("/access/domains", parameters);
-            }
-
-        }
-
-        public class PVEOpenid {
-            private final PveClient client;
-
-            protected PVEOpenid(PveClient client) {
-                this.client = client;
-
-            }
-
-            private PVEAuthUrl authUrl;
-
-            public PVEAuthUrl getAuthUrl() {
-                return authUrl == null ? (authUrl = new PVEAuthUrl(client)) : authUrl;
-            }
-
-            private PVELogin login;
-
-            public PVELogin getLogin() {
-                return login == null ? (login = new PVELogin(client)) : login;
-            }
-
-            public class PVEAuthUrl {
-                private final PveClient client;
-
-                protected PVEAuthUrl(PveClient client) {
-                    this.client = client;
-
-                }
-
-                /**
-                 * Get the OpenId Authorization Url for the specified realm.
-                 * 
-                 * @param realm        Authentication domain ID
-                 * @param redirect_url Redirection Url. The client should set this to the used
-                 *                     server url (location.origin).
-                 * @return Result
-                 */
-
-                public Result authUrl(String realm, String redirect_url) {
-                    Map<String, Object> parameters = new HashMap<>();
-                    parameters.put("realm", realm);
-                    parameters.put("redirect-url", redirect_url);
-                    return client.create("/access/openid/auth-url", parameters);
-                }
-
-            }
-
-            public class PVELogin {
-                private final PveClient client;
-
-                protected PVELogin(PveClient client) {
-                    this.client = client;
-
-                }
-
-                /**
-                 * Verify OpenID authorization code and create a ticket.
-                 * 
-                 * @param code         OpenId authorization code.
-                 * @param redirect_url Redirection Url. The client should set this to the used
-                 *                     server url (location.origin).
-                 * @param state        OpenId state.
-                 * @return Result
-                 */
-
-                public Result login(String code, String redirect_url, String state) {
-                    Map<String, Object> parameters = new HashMap<>();
-                    parameters.put("code", code);
-                    parameters.put("redirect-url", redirect_url);
-                    parameters.put("state", state);
-                    return client.create("/access/openid/login", parameters);
+                public Result index() {
+                    return client.get("/plugins/storage/plugin", null);
                 }
 
             }
@@ -26256,372 +27611,7 @@ public class PveClient extends PveClientBase {
              */
 
             public Result index() {
-                return client.get("/access/openid", null);
-            }
-
-        }
-
-        public class PVETfa {
-            private final PveClient client;
-
-            protected PVETfa(PveClient client) {
-                this.client = client;
-
-            }
-
-            public PVEUseridItem get(Object userid) {
-                return new PVEUseridItem(client, userid);
-            }
-
-            public class PVEUseridItem {
-                private final PveClient client;
-                private final Object userid;
-
-                protected PVEUseridItem(PveClient client, Object userid) {
-                    this.client = client;
-                    this.userid = userid;
-                }
-
-                public PVEIdItem get(Object id) {
-                    return new PVEIdItem(client, this.userid, id);
-                }
-
-                public class PVEIdItem {
-                    private final PveClient client;
-                    private final Object userid;
-                    private final Object id;
-
-                    protected PVEIdItem(PveClient client, Object userid, Object id) {
-                        this.client = client;
-                        this.userid = userid;
-                        this.id = id;
-                    }
-
-                    /**
-                     * Delete a TFA entry by ID.
-                     * 
-                     * @param password The current password of the user performing the change.
-                     * @return Result
-                     */
-
-                    public Result deleteTfa(String password) {
-                        Map<String, Object> parameters = new HashMap<>();
-                        parameters.put("password", password);
-                        return client.delete("/access/tfa/" + this.userid + "/" + this.id + "", parameters);
-                    }
-
-                    /**
-                     * Delete a TFA entry by ID.
-                     * 
-                     * @return Result
-                     */
-
-                    public Result deleteTfa() {
-                        return client.delete("/access/tfa/" + this.userid + "/" + this.id + "", null);
-                    }
-
-                    /**
-                     * Fetch a requested TFA entry if present.
-                     * 
-                     * @return Result
-                     */
-
-                    public Result getTfaEntry() {
-                        return client.get("/access/tfa/" + this.userid + "/" + this.id + "", null);
-                    }
-
-                    /**
-                     * Add a TFA entry for a user.
-                     * 
-                     * @param description A description to distinguish multiple entries from one
-                     *                    another
-                     * @param enable      Whether the entry should be enabled for login.
-                     * @param password    The current password of the user performing the change.
-                     * @return Result
-                     */
-
-                    public Result updateTfaEntry(String description, Boolean enable, String password) {
-                        Map<String, Object> parameters = new HashMap<>();
-                        parameters.put("description", description);
-                        parameters.put("enable", enable);
-                        parameters.put("password", password);
-                        return client.set("/access/tfa/" + this.userid + "/" + this.id + "", parameters);
-                    }
-
-                    /**
-                     * Add a TFA entry for a user.
-                     * 
-                     * @return Result
-                     */
-
-                    public Result updateTfaEntry() {
-                        return client.set("/access/tfa/" + this.userid + "/" + this.id + "", null);
-                    }
-
-                }
-
-                /**
-                 * List TFA configurations of users.
-                 * 
-                 * @return Result
-                 */
-
-                public Result listUserTfa() {
-                    return client.get("/access/tfa/" + this.userid + "", null);
-                }
-
-                /**
-                 * Add a TFA entry for a user.
-                 * 
-                 * @param type        TFA Entry Type.
-                 *                    Enum: totp,u2f,webauthn,recovery,yubico
-                 * @param challenge   When responding to a u2f challenge: the original challenge
-                 *                    string
-                 * @param description A description to distinguish multiple entries from one
-                 *                    another
-                 * @param password    The current password of the user performing the change.
-                 * @param totp        A totp URI.
-                 * @param value       The current value for the provided totp URI, or a
-                 *                    Webauthn/U2F challenge response
-                 * @return Result
-                 */
-
-                public Result addTfaEntry(String type, String challenge, String description, String password,
-                        String totp, String value) {
-                    Map<String, Object> parameters = new HashMap<>();
-                    parameters.put("type", type);
-                    parameters.put("challenge", challenge);
-                    parameters.put("description", description);
-                    parameters.put("password", password);
-                    parameters.put("totp", totp);
-                    parameters.put("value", value);
-                    return client.create("/access/tfa/" + this.userid + "", parameters);
-                }
-
-                /**
-                 * Add a TFA entry for a user.
-                 * 
-                 * @param type TFA Entry Type.
-                 *             Enum: totp,u2f,webauthn,recovery,yubico
-                 * @return Result
-                 */
-
-                public Result addTfaEntry(String type) {
-                    Map<String, Object> parameters = new HashMap<>();
-                    parameters.put("type", type);
-                    return client.create("/access/tfa/" + this.userid + "", parameters);
-                }
-
-            }
-
-            /**
-             * List TFA configurations of users.
-             * 
-             * @return Result
-             */
-
-            public Result listTfa() {
-                return client.get("/access/tfa", null);
-            }
-
-        }
-
-        public class PVETicket {
-            private final PveClient client;
-
-            protected PVETicket(PveClient client) {
-                this.client = client;
-
-            }
-
-            /**
-             * Dummy. Useful for formatters which want to provide a login page.
-             * 
-             * @return Result
-             */
-
-            public Result getTicket() {
-                return client.get("/access/ticket", null);
-            }
-
-            /**
-             * Create or verify authentication ticket.
-             * 
-             * @param password      The secret password. This can also be a valid ticket.
-             * @param username      User name
-             * @param new_format    This parameter is now ignored and assumed to be 1.
-             * @param otp           One-time password for Two-factor authentication.
-             * @param path          Verify ticket, and check if user have access 'privs' on
-             *                      'path'
-             * @param privs         Verify ticket, and check if user have access 'privs' on
-             *                      'path'
-             * @param realm         You can optionally pass the realm using this parameter.
-             *                      Normally the realm is simply added to the username
-             *                      &lt;username&gt;@&lt;realm&gt;.
-             * @param tfa_challenge The signed TFA challenge string the user wants to
-             *                      respond to.
-             * @return Result
-             */
-
-            public Result createTicket(String password, String username, Boolean new_format, String otp, String path,
-                    String privs, String realm, String tfa_challenge) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("password", password);
-                parameters.put("username", username);
-                parameters.put("new-format", new_format);
-                parameters.put("otp", otp);
-                parameters.put("path", path);
-                parameters.put("privs", privs);
-                parameters.put("realm", realm);
-                parameters.put("tfa-challenge", tfa_challenge);
-                return client.create("/access/ticket", parameters);
-            }
-
-            /**
-             * Create or verify authentication ticket.
-             * 
-             * @param password The secret password. This can also be a valid ticket.
-             * @param username User name
-             * @return Result
-             */
-
-            public Result createTicket(String password, String username) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("password", password);
-                parameters.put("username", username);
-                return client.create("/access/ticket", parameters);
-            }
-
-        }
-
-        public class PVEVncticket {
-            private final PveClient client;
-
-            protected PVEVncticket(PveClient client) {
-                this.client = client;
-
-            }
-
-            /**
-             * verify VNC authentication ticket.
-             * 
-             * @param authid    UserId or token
-             * @param path      Verify ticket, and check if user have access 'privs' on
-             *                  'path'
-             * @param privs     Verify ticket, and check if user have access 'privs' on
-             *                  'path'
-             * @param vncticket The VNC ticket.
-             * @param port      Verify that the ticket is valid for this port.
-             * @return Result
-             */
-
-            public Result verifyVncTicket(String authid, String path, String privs, String vncticket, Integer port) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("authid", authid);
-                parameters.put("path", path);
-                parameters.put("privs", privs);
-                parameters.put("vncticket", vncticket);
-                parameters.put("port", port);
-                return client.create("/access/vncticket", parameters);
-            }
-
-            /**
-             * verify VNC authentication ticket.
-             * 
-             * @param authid    UserId or token
-             * @param path      Verify ticket, and check if user have access 'privs' on
-             *                  'path'
-             * @param privs     Verify ticket, and check if user have access 'privs' on
-             *                  'path'
-             * @param vncticket The VNC ticket.
-             * @return Result
-             */
-
-            public Result verifyVncTicket(String authid, String path, String privs, String vncticket) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("authid", authid);
-                parameters.put("path", path);
-                parameters.put("privs", privs);
-                parameters.put("vncticket", vncticket);
-                return client.create("/access/vncticket", parameters);
-            }
-
-        }
-
-        public class PVEPassword {
-            private final PveClient client;
-
-            protected PVEPassword(PveClient client) {
-                this.client = client;
-
-            }
-
-            /**
-             * Change user password.
-             * 
-             * @param password              The new password.
-             * @param userid                Full User ID, in the `name@realm` format.
-             * @param confirmation_password The current password of the user performing the
-             *                              change.
-             * @return Result
-             */
-
-            public Result changePassword(String password, String userid, String confirmation_password) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("password", password);
-                parameters.put("userid", userid);
-                parameters.put("confirmation-password", confirmation_password);
-                return client.set("/access/password", parameters);
-            }
-
-            /**
-             * Change user password.
-             * 
-             * @param password The new password.
-             * @param userid   Full User ID, in the `name@realm` format.
-             * @return Result
-             */
-
-            public Result changePassword(String password, String userid) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("password", password);
-                parameters.put("userid", userid);
-                return client.set("/access/password", parameters);
-            }
-
-        }
-
-        public class PVEPermissions {
-            private final PveClient client;
-
-            protected PVEPermissions(PveClient client) {
-                this.client = client;
-
-            }
-
-            /**
-             * Retrieve effective permissions of given user/token.
-             * 
-             * @param path   Only dump this specific path, not the whole tree.
-             * @param userid User ID or full API token ID
-             * @return Result
-             */
-
-            public Result permissions(String path, String userid) {
-                Map<String, Object> parameters = new HashMap<>();
-                parameters.put("path", path);
-                parameters.put("userid", userid);
-                return client.get("/access/permissions", parameters);
-            }
-
-            /**
-             * Retrieve effective permissions of given user/token.
-             * 
-             * @return Result
-             */
-
-            public Result permissions() {
-                return client.get("/access/permissions", null);
+                return client.get("/plugins/storage", null);
             }
 
         }
@@ -26633,7 +27623,7 @@ public class PveClient extends PveClientBase {
          */
 
         public Result index() {
-            return client.get("/access", null);
+            return client.get("/plugins", null);
         }
 
     }
@@ -26675,7 +27665,7 @@ public class PveClient extends PveClientBase {
              * /pools/?poolid={poolid}').
              * 
              * @param type
-             *             Enum: qemu,lxc,storage
+             *             Enum: qemu,lxc,storage,network
              * @return Result
              */
 
@@ -26704,19 +27694,27 @@ public class PveClient extends PveClientBase {
              *                   guest will be removed from its current pool and added to
              *                   this one.
              * @param comment
-             * @param delete     Remove the passed VMIDs and/or storage IDs instead of
-             *                   adding them.
+             * @param delete     Remove the passed VMIDs, storage IDs and/or network
+             *                   resources instead of adding them.
+             * @param network    List of network resources to add or remove from this pool.
+             *                   'vnet/&lt;zone&gt;/&lt;vnet&gt;' allows network devices on
+             *                   the VNet without VLAN tag or trunks, a trailing
+             *                   '/&lt;tag&gt;' allows that VLAN tag, and '/*' allows the
+             *                   VNet with or without any VLAN tag. This only controls the
+             *                   network device configuration, a device without VLAN tag can
+             *                   still carry tagged guest traffic on a VLAN-aware VNet.
              * @param storage    List of storage IDs to add or remove from this pool.
              * @param vms        List of guest VMIDs to add or remove from this pool.
              * @return Result
              */
 
-            public Result updatePoolDeprecated(Boolean allow_move, String comment, Boolean delete, String storage,
-                    String vms) {
+            public Result updatePoolDeprecated(Boolean allow_move, String comment, Boolean delete, String network,
+                    String storage, String vms) {
                 Map<String, Object> parameters = new HashMap<>();
                 parameters.put("allow-move", allow_move);
                 parameters.put("comment", comment);
                 parameters.put("delete", delete);
+                parameters.put("network", network);
                 parameters.put("storage", storage);
                 parameters.put("vms", vms);
                 return client.set("/pools/" + this.poolid + "", parameters);
@@ -26753,7 +27751,7 @@ public class PveClient extends PveClientBase {
          * 
          * @param poolid
          * @param type
-         *               Enum: qemu,lxc,storage
+         *               Enum: qemu,lxc,storage,network
          * @return Result
          */
 
@@ -26810,20 +27808,28 @@ public class PveClient extends PveClientBase {
          *                   guest will be removed from its current pool and added to
          *                   this one.
          * @param comment
-         * @param delete     Remove the passed VMIDs and/or storage IDs instead of
-         *                   adding them.
+         * @param delete     Remove the passed VMIDs, storage IDs and/or network
+         *                   resources instead of adding them.
+         * @param network    List of network resources to add or remove from this pool.
+         *                   'vnet/&lt;zone&gt;/&lt;vnet&gt;' allows network devices on
+         *                   the VNet without VLAN tag or trunks, a trailing
+         *                   '/&lt;tag&gt;' allows that VLAN tag, and '/*' allows the
+         *                   VNet with or without any VLAN tag. This only controls the
+         *                   network device configuration, a device without VLAN tag can
+         *                   still carry tagged guest traffic on a VLAN-aware VNet.
          * @param storage    List of storage IDs to add or remove from this pool.
          * @param vms        List of guest VMIDs to add or remove from this pool.
          * @return Result
          */
 
-        public Result updatePool(String poolid, Boolean allow_move, String comment, Boolean delete, String storage,
-                String vms) {
+        public Result updatePool(String poolid, Boolean allow_move, String comment, Boolean delete, String network,
+                String storage, String vms) {
             Map<String, Object> parameters = new HashMap<>();
             parameters.put("poolid", poolid);
             parameters.put("allow-move", allow_move);
             parameters.put("comment", comment);
             parameters.put("delete", delete);
+            parameters.put("network", network);
             parameters.put("storage", storage);
             parameters.put("vms", vms);
             return client.set("/pools", parameters);
@@ -26840,6 +27846,569 @@ public class PveClient extends PveClientBase {
             Map<String, Object> parameters = new HashMap<>();
             parameters.put("poolid", poolid);
             return client.set("/pools", parameters);
+        }
+
+    }
+
+    public class PVEStorage {
+        private final PveClient client;
+
+        protected PVEStorage(PveClient client) {
+            this.client = client;
+
+        }
+
+        public PVEStorageItem get(Object storage) {
+            return new PVEStorageItem(client, storage);
+        }
+
+        public class PVEStorageItem {
+            private final PveClient client;
+            private final Object storage;
+
+            protected PVEStorageItem(PveClient client, Object storage) {
+                this.client = client;
+                this.storage = storage;
+            }
+
+            /**
+             * Delete storage configuration.
+             * 
+             * @param digest Prevent changes if current configuration file has a different
+             *               digest. This can be used to prevent concurrent modifications.
+             * @return Result
+             */
+
+            public Result delete(String digest) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("digest", digest);
+                return client.delete("/storage/" + this.storage + "", parameters);
+            }
+
+            /**
+             * Delete storage configuration.
+             * 
+             * @return Result
+             */
+
+            public Result delete() {
+                return client.delete("/storage/" + this.storage + "", null);
+            }
+
+            /**
+             * Read storage configuration.
+             * 
+             * @return Result
+             */
+
+            public Result read() {
+                return client.get("/storage/" + this.storage + "", null);
+            }
+
+            /**
+             * Update storage configuration.
+             * 
+             * @param type                     Storage type.
+             *                                 Enum:
+             *                                 btrfs,cephfs,cifs,dir,esxi,iscsi,iscsidirect,lvm,lvmthin,nfs,nvmeof,pbs,rbd,zfs,zfspool
+             * @param delete                   A list of settings you want to delete.
+             * @param digest                   Prevent changes if current configuration file
+             *                                 has a different digest. This can be used to
+             *                                 prevent concurrent modifications.
+             * @param content                  Allowed content types. NOTE: the value
+             *                                 'rootdir' is used for Containers, and value
+             *                                 'images' for VMs. A storage can instead be
+             *                                 restricted to some of their volume types:
+             *                                 'vm-vol' for the disks of VMs, 'vm-state' for
+             *                                 the saved states of VMs, and 'ct-vol' for the
+             *                                 volumes of Containers.
+             * @param create_base_path         Create the base directory if it doesn't
+             *                                 exist.
+             * @param create_subdirs           Populate the base directory with the default
+             *                                 structure.
+             * @param disable                  Flag to disable the storage.
+             * @param format                   Default image format.
+             *                                 Enum: raw,qcow2,subvol,vmdk
+             * @param is_mountpoint            Assume the given path is an externally
+             *                                 managed mountpoint and consider the storage
+             *                                 offline if it is not mounted. Using a boolean
+             *                                 (yes/no) value serves as a shortcut to using
+             *                                 the target path in this field.
+             * @param max_protected_backups    Maximal number of protected backups per
+             *                                 guest. Use '-1' for unlimited.
+             * @param mkdir                    Create the directory if it doesn't exist and
+             *                                 populate it with default sub-dirs. NOTE:
+             *                                 Deprecated, use the 'create-base-path' and
+             *                                 'create-subdirs' options instead.
+             * @param nocow                    Set the NOCOW flag on files. Disables data
+             *                                 checksumming and causes data errors to be
+             *                                 unrecoverable from while allowing direct I/O.
+             *                                 Only use this if data does not need to be any
+             *                                 more safe than on a single ext4 formatted
+             *                                 disk with no underlying raid system.
+             * @param nodes                    List of nodes for which the storage
+             *                                 configuration applies.
+             * @param preallocation            Preallocation mode for raw and qcow2 images.
+             *                                 Using 'metadata' on raw images results in
+             *                                 preallocation=off.
+             *                                 Enum: off,metadata,falloc,full
+             * @param prune_backups            The retention options with shorter intervals
+             *                                 are processed first with --keep-last being
+             *                                 the very first one. Each option covers a
+             *                                 specific period of time. We say that backups
+             *                                 within this period are covered by this
+             *                                 option. The next option does not take care of
+             *                                 already covered backups and only considers
+             *                                 older backups.
+             * @param shared                   Indicate that this is a single storage with
+             *                                 the same contents on all nodes (or all listed
+             *                                 in the 'nodes' option). It will not make the
+             *                                 contents of a local storage automatically
+             *                                 accessible to other nodes, it just marks an
+             *                                 already shared storage as such!
+             * @param bwlimit                  Set I/O bandwidth limit for various
+             *                                 operations (in KiB/s).
+             * @param content_dirs             Overrides for default content type
+             *                                 directories.
+             * @param fs_name                  The name or identifier of the filesystem.
+             * @param fuse                     Mount the filesystem through FUSE.
+             * @param keyring                  Client keyring contents (for external
+             *                                 clusters).
+             * @param monhost                  IP addresses of monitors (for external
+             *                                 clusters).
+             * @param options                  Comma-separated list of mount options. See
+             *                                 'man nfs', 'man mount.cifs', or 'man
+             *                                 mount.ceph' for more information.
+             * @param subdir                   Subdir to mount.
+             * @param username                 The username for authentication. For RBD and
+             *                                 CephFS, the Ceph client ID without the
+             *                                 'client.' prefix.
+             * @param domain                   The name of the user domain (workgroup) to
+             *                                 use.
+             * @param password                 The password used for authentication.
+             * @param smbversion               SMB protocol version. 'default' if not set,
+             *                                 negotiates the highest SMB2+ version
+             *                                 supported by both the client and server.
+             *                                 Enum: default,2.0,2.1,3,3.0,3.11
+             * @param port                     Use this port to connect to the storage
+             *                                 instead of the default one (for example, with
+             *                                 PBS or ESXi). For NFS and CIFS, use the
+             *                                 'options' option to configure the port via
+             *                                 the mount options.
+             * @param skip_cert_verification   Disable TLS certificate verification, only
+             *                                 enable on fully trusted networks!
+             * @param managed_multipath        Manage multipath access to the storage's LUNs
+             *                                 and include them in the cluster-wide
+             *                                 path-health monitoring.
+             * @param on_volume_remove         Optional actions when removing LVs.
+             * @param saferemove               Zero-out data when removing LVs.
+             * @param saferemove_stepsize      Wipe step size in MiB. It will be capped to
+             *                                 the maximum supported by the storage.
+             *                                 Enum: 1,2,4,8,16,32
+             * @param saferemove_throughput    Wipe throughput in bytes per second (optional
+             *                                 suffix: k, m, or g).
+             * @param snapshot_as_volume_chain Enable support for creating storage-vendor
+             *                                 agnostic snapshot through volume
+             *                                 backing-chains.
+             * @param tagged_only              Only list logical volumes tagged with
+             *                                 'pve-vm-ID'.
+             * @param fast_io_fail_tmo         Seconds before I/O through a reconnecting
+             *                                 path fails. -1 disables this timeout; I/O can
+             *                                 remain queued while paths reconnect.
+             * @param portals                  TCP portals of the NVMe subsystem, as IPv4 or
+             *                                 bracketed IPv6 addresses with an optional
+             *                                 port (default 4420).
+             * @param encryption_key           Encryption key. Use 'autogen' to generate one
+             *                                 automatically without passphrase.
+             * @param fingerprint              Certificate SHA 256 fingerprint.
+             * @param master_pubkey            Base64-encoded, PEM-formatted public RSA key.
+             *                                 Used to encrypt a copy of the encryption-key
+             *                                 which will be added to each encrypted backup.
+             * @param namespace_               The namespace used for grouping, isolation,
+             *                                 or partitioning purposes.
+             * @param data_pool                Data pool name for erasure-coded images.
+             * @param krbd                     Always access rbd through krbd kernel module.
+             * @param pool                     Name of the pool that stores images.
+             * @param comstar_hg               Host group for COMSTAR views.
+             * @param comstar_tg               Target group for COMSTAR views.
+             * @param lio_tpg                  Target portal group for Linux LIO targets.
+             * @param nowritecache             Disable write caching on the iSCSI target.
+             * @param sparse                   Use sparse (thin-provisioned) volumes.
+             * @param zfs_base_path            Base path where to look for the created ZFS
+             *                                 block devices. Set automatically during
+             *                                 creation if not specified. Usually
+             *                                 '/dev/zvol'.
+             * @param blocksize                ZFS block size.
+             * @param mountpoint               Path to the directory where the storage is
+             *                                 mounted.
+             * @return Result
+             */
+
+            public Result update(String type, String delete, String digest, String content, Boolean create_base_path,
+                    Boolean create_subdirs, Boolean disable, String format, String is_mountpoint,
+                    Integer max_protected_backups, Boolean mkdir, Boolean nocow, String nodes, String preallocation,
+                    String prune_backups, Boolean shared, String bwlimit, String content_dirs, String fs_name,
+                    Boolean fuse, String keyring, String monhost, String options, String subdir, String username,
+                    String domain, String password, String smbversion, Integer port, Boolean skip_cert_verification,
+                    Boolean managed_multipath, String on_volume_remove, Boolean saferemove, Integer saferemove_stepsize,
+                    String saferemove_throughput, Boolean snapshot_as_volume_chain, Boolean tagged_only,
+                    Integer fast_io_fail_tmo, String portals, String encryption_key, String fingerprint,
+                    String master_pubkey, String namespace_, String data_pool, Boolean krbd, String pool,
+                    String comstar_hg, String comstar_tg, String lio_tpg, Boolean nowritecache, Boolean sparse,
+                    String zfs_base_path, String blocksize, String mountpoint) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("type", type);
+                parameters.put("delete", delete);
+                parameters.put("digest", digest);
+                parameters.put("content", content);
+                parameters.put("create-base-path", create_base_path);
+                parameters.put("create-subdirs", create_subdirs);
+                parameters.put("disable", disable);
+                parameters.put("format", format);
+                parameters.put("is_mountpoint", is_mountpoint);
+                parameters.put("max-protected-backups", max_protected_backups);
+                parameters.put("mkdir", mkdir);
+                parameters.put("nocow", nocow);
+                parameters.put("nodes", nodes);
+                parameters.put("preallocation", preallocation);
+                parameters.put("prune-backups", prune_backups);
+                parameters.put("shared", shared);
+                parameters.put("bwlimit", bwlimit);
+                parameters.put("content-dirs", content_dirs);
+                parameters.put("fs-name", fs_name);
+                parameters.put("fuse", fuse);
+                parameters.put("keyring", keyring);
+                parameters.put("monhost", monhost);
+                parameters.put("options", options);
+                parameters.put("subdir", subdir);
+                parameters.put("username", username);
+                parameters.put("domain", domain);
+                parameters.put("password", password);
+                parameters.put("smbversion", smbversion);
+                parameters.put("port", port);
+                parameters.put("skip-cert-verification", skip_cert_verification);
+                parameters.put("managed-multipath", managed_multipath);
+                parameters.put("on-volume-remove", on_volume_remove);
+                parameters.put("saferemove", saferemove);
+                parameters.put("saferemove-stepsize", saferemove_stepsize);
+                parameters.put("saferemove_throughput", saferemove_throughput);
+                parameters.put("snapshot-as-volume-chain", snapshot_as_volume_chain);
+                parameters.put("tagged_only", tagged_only);
+                parameters.put("fast-io-fail-tmo", fast_io_fail_tmo);
+                parameters.put("portals", portals);
+                parameters.put("encryption-key", encryption_key);
+                parameters.put("fingerprint", fingerprint);
+                parameters.put("master-pubkey", master_pubkey);
+                parameters.put("namespace", namespace_);
+                parameters.put("data-pool", data_pool);
+                parameters.put("krbd", krbd);
+                parameters.put("pool", pool);
+                parameters.put("comstar_hg", comstar_hg);
+                parameters.put("comstar_tg", comstar_tg);
+                parameters.put("lio_tpg", lio_tpg);
+                parameters.put("nowritecache", nowritecache);
+                parameters.put("sparse", sparse);
+                parameters.put("zfs-base-path", zfs_base_path);
+                parameters.put("blocksize", blocksize);
+                parameters.put("mountpoint", mountpoint);
+                return client.set("/storage/" + this.storage + "", parameters);
+            }
+
+            /**
+             * Update storage configuration.
+             * 
+             * @param type Storage type.
+             *             Enum:
+             *             btrfs,cephfs,cifs,dir,esxi,iscsi,iscsidirect,lvm,lvmthin,nfs,nvmeof,pbs,rbd,zfs,zfspool
+             * @return Result
+             */
+
+            public Result update(String type) {
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("type", type);
+                return client.set("/storage/" + this.storage + "", parameters);
+            }
+
+        }
+
+        /**
+         * Storage index.
+         * 
+         * @param type Only list storage of specific type
+         *             Enum:
+         *             btrfs,cephfs,cifs,dir,esxi,iscsi,iscsidirect,lvm,lvmthin,nfs,nvmeof,pbs,rbd,zfs,zfspool
+         * @return Result
+         */
+
+        public Result index(String type) {
+            Map<String, Object> parameters = new HashMap<>();
+            parameters.put("type", type);
+            return client.get("/storage", parameters);
+        }
+
+        /**
+         * Storage index.
+         * 
+         * @return Result
+         */
+
+        public Result index() {
+            return client.get("/storage", null);
+        }
+
+        /**
+         * Create a new storage.
+         * 
+         * @param storage                  The storage identifier.
+         * @param type                     Storage type.
+         *                                 Enum:
+         *                                 btrfs,cephfs,cifs,dir,esxi,iscsi,iscsidirect,lvm,lvmthin,nfs,nvmeof,pbs,rbd,zfs,zfspool
+         * @param content                  Allowed content types. NOTE: the value
+         *                                 'rootdir' is used for Containers, and value
+         *                                 'images' for VMs. A storage can instead be
+         *                                 restricted to some of their volume types:
+         *                                 'vm-vol' for the disks of VMs, 'vm-state' for
+         *                                 the saved states of VMs, and 'ct-vol' for the
+         *                                 volumes of Containers.
+         * @param create_base_path         Create the base directory if it doesn't
+         *                                 exist.
+         * @param create_subdirs           Populate the base directory with the default
+         *                                 structure.
+         * @param disable                  Flag to disable the storage.
+         * @param format                   Default image format.
+         *                                 Enum: raw,qcow2,subvol,vmdk
+         * @param is_mountpoint            Assume the given path is an externally
+         *                                 managed mountpoint and consider the storage
+         *                                 offline if it is not mounted. Using a boolean
+         *                                 (yes/no) value serves as a shortcut to using
+         *                                 the target path in this field.
+         * @param max_protected_backups    Maximal number of protected backups per
+         *                                 guest. Use '-1' for unlimited.
+         * @param mkdir                    Create the directory if it doesn't exist and
+         *                                 populate it with default sub-dirs. NOTE:
+         *                                 Deprecated, use the 'create-base-path' and
+         *                                 'create-subdirs' options instead.
+         * @param nocow                    Set the NOCOW flag on files. Disables data
+         *                                 checksumming and causes data errors to be
+         *                                 unrecoverable from while allowing direct I/O.
+         *                                 Only use this if data does not need to be any
+         *                                 more safe than on a single ext4 formatted
+         *                                 disk with no underlying raid system.
+         * @param nodes                    List of nodes for which the storage
+         *                                 configuration applies.
+         * @param path                     Path of the storage in the local file system,
+         *                                 for example its base directory or mount
+         *                                 point.
+         * @param preallocation            Preallocation mode for raw and qcow2 images.
+         *                                 Using 'metadata' on raw images results in
+         *                                 preallocation=off.
+         *                                 Enum: off,metadata,falloc,full
+         * @param prune_backups            The retention options with shorter intervals
+         *                                 are processed first with --keep-last being
+         *                                 the very first one. Each option covers a
+         *                                 specific period of time. We say that backups
+         *                                 within this period are covered by this
+         *                                 option. The next option does not take care of
+         *                                 already covered backups and only considers
+         *                                 older backups.
+         * @param shared                   Indicate that this is a single storage with
+         *                                 the same contents on all nodes (or all listed
+         *                                 in the 'nodes' option). It will not make the
+         *                                 contents of a local storage automatically
+         *                                 accessible to other nodes, it just marks an
+         *                                 already shared storage as such!
+         * @param bwlimit                  Set I/O bandwidth limit for various
+         *                                 operations (in KiB/s).
+         * @param content_dirs             Overrides for default content type
+         *                                 directories.
+         * @param fs_name                  The name or identifier of the filesystem.
+         * @param fuse                     Mount the filesystem through FUSE.
+         * @param keyring                  Client keyring contents (for external
+         *                                 clusters).
+         * @param monhost                  IP addresses of monitors (for external
+         *                                 clusters).
+         * @param options                  Comma-separated list of mount options. See
+         *                                 'man nfs', 'man mount.cifs', or 'man
+         *                                 mount.ceph' for more information.
+         * @param subdir                   Subdir to mount.
+         * @param username                 The username for authentication. For RBD and
+         *                                 CephFS, the Ceph client ID without the
+         *                                 'client.' prefix.
+         * @param domain                   The name of the user domain (workgroup) to
+         *                                 use.
+         * @param password                 The password used for authentication.
+         * @param server                   IP address or hostname of the server.
+         * @param share                    The name of the share to use.
+         * @param smbversion               SMB protocol version. 'default' if not set,
+         *                                 negotiates the highest SMB2+ version
+         *                                 supported by both the client and server.
+         *                                 Enum: default,2.0,2.1,3,3.0,3.11
+         * @param snapshot_as_volume_chain Enable support for creating storage-vendor
+         *                                 agnostic snapshot through volume
+         *                                 backing-chains.
+         * @param port                     Use this port to connect to the storage
+         *                                 instead of the default one (for example, with
+         *                                 PBS or ESXi). For NFS and CIFS, use the
+         *                                 'options' option to configure the port via
+         *                                 the mount options.
+         * @param skip_cert_verification   Disable TLS certificate verification, only
+         *                                 enable on fully trusted networks!
+         * @param managed_multipath        Manage multipath access to the storage's LUNs
+         *                                 and include them in the cluster-wide
+         *                                 path-health monitoring.
+         * @param portal                   iSCSI portal (IP or hostname, optionally with
+         *                                 port).
+         * @param target                   iSCSI target name (an iSCSI Qualified Name -
+         *                                 IQN).
+         * @param base_                    Volume ID of the base volume (automatically
+         *                                 activated).
+         * @param on_volume_remove         Optional actions when removing LVs.
+         * @param saferemove               Zero-out data when removing LVs.
+         * @param saferemove_stepsize      Wipe step size in MiB. It will be capped to
+         *                                 the maximum supported by the storage.
+         *                                 Enum: 1,2,4,8,16,32
+         * @param saferemove_throughput    Wipe throughput in bytes per second (optional
+         *                                 suffix: k, m, or g).
+         * @param tagged_only              Only list logical volumes tagged with
+         *                                 'pve-vm-ID'.
+         * @param vgname                   LVM volume group name.
+         * @param thinpool                 Name of the LVM thin pool logical volume.
+         * @param export                   Path exported by the NFS server (e.g.,
+         *                                 /srv/nfs).
+         * @param fast_io_fail_tmo         Seconds before I/O through a reconnecting
+         *                                 path fails. -1 disables this timeout; I/O can
+         *                                 remain queued while paths reconnect.
+         * @param portals                  TCP portals of the NVMe subsystem, as IPv4 or
+         *                                 bracketed IPv6 addresses with an optional
+         *                                 port (default 4420).
+         * @param subsysnqn                The NQN of the NVMe subsystem.
+         * @param datastore                Proxmox Backup Server datastore name.
+         * @param encryption_key           Encryption key. Use 'autogen' to generate one
+         *                                 automatically without passphrase.
+         * @param fingerprint              Certificate SHA 256 fingerprint.
+         * @param master_pubkey            Base64-encoded, PEM-formatted public RSA key.
+         *                                 Used to encrypt a copy of the encryption-key
+         *                                 which will be added to each encrypted backup.
+         * @param namespace_               The namespace used for grouping, isolation,
+         *                                 or partitioning purposes.
+         * @param data_pool                Data pool name for erasure-coded images.
+         * @param krbd                     Always access rbd through krbd kernel module.
+         * @param pool                     Name of the pool that stores images.
+         * @param blocksize                ZFS block size.
+         * @param comstar_hg               Host group for COMSTAR views.
+         * @param comstar_tg               Target group for COMSTAR views.
+         * @param iscsiprovider            The iSCSI target implementation used on the
+         *                                 remote machine.
+         * @param lio_tpg                  Target portal group for Linux LIO targets.
+         * @param nowritecache             Disable write caching on the iSCSI target.
+         * @param sparse                   Use sparse (thin-provisioned) volumes.
+         * @param zfs_base_path            Base path where to look for the created ZFS
+         *                                 block devices. Set automatically during
+         *                                 creation if not specified. Usually
+         *                                 '/dev/zvol'.
+         * @param mountpoint               Path to the directory where the storage is
+         *                                 mounted.
+         * @return Result
+         */
+
+        public Result create(String storage, String type, String content, Boolean create_base_path,
+                Boolean create_subdirs, Boolean disable, String format, String is_mountpoint,
+                Integer max_protected_backups, Boolean mkdir, Boolean nocow, String nodes, String path,
+                String preallocation, String prune_backups, Boolean shared, String bwlimit, String content_dirs,
+                String fs_name, Boolean fuse, String keyring, String monhost, String options, String subdir,
+                String username, String domain, String password, String server, String share, String smbversion,
+                Boolean snapshot_as_volume_chain, Integer port, Boolean skip_cert_verification,
+                Boolean managed_multipath, String portal, String target, String base_, String on_volume_remove,
+                Boolean saferemove, Integer saferemove_stepsize, String saferemove_throughput, Boolean tagged_only,
+                String vgname, String thinpool, String export, Integer fast_io_fail_tmo, String portals,
+                String subsysnqn, String datastore, String encryption_key, String fingerprint, String master_pubkey,
+                String namespace_, String data_pool, Boolean krbd, String pool, String blocksize, String comstar_hg,
+                String comstar_tg, String iscsiprovider, String lio_tpg, Boolean nowritecache, Boolean sparse,
+                String zfs_base_path, String mountpoint) {
+            Map<String, Object> parameters = new HashMap<>();
+            parameters.put("storage", storage);
+            parameters.put("type", type);
+            parameters.put("content", content);
+            parameters.put("create-base-path", create_base_path);
+            parameters.put("create-subdirs", create_subdirs);
+            parameters.put("disable", disable);
+            parameters.put("format", format);
+            parameters.put("is_mountpoint", is_mountpoint);
+            parameters.put("max-protected-backups", max_protected_backups);
+            parameters.put("mkdir", mkdir);
+            parameters.put("nocow", nocow);
+            parameters.put("nodes", nodes);
+            parameters.put("path", path);
+            parameters.put("preallocation", preallocation);
+            parameters.put("prune-backups", prune_backups);
+            parameters.put("shared", shared);
+            parameters.put("bwlimit", bwlimit);
+            parameters.put("content-dirs", content_dirs);
+            parameters.put("fs-name", fs_name);
+            parameters.put("fuse", fuse);
+            parameters.put("keyring", keyring);
+            parameters.put("monhost", monhost);
+            parameters.put("options", options);
+            parameters.put("subdir", subdir);
+            parameters.put("username", username);
+            parameters.put("domain", domain);
+            parameters.put("password", password);
+            parameters.put("server", server);
+            parameters.put("share", share);
+            parameters.put("smbversion", smbversion);
+            parameters.put("snapshot-as-volume-chain", snapshot_as_volume_chain);
+            parameters.put("port", port);
+            parameters.put("skip-cert-verification", skip_cert_verification);
+            parameters.put("managed-multipath", managed_multipath);
+            parameters.put("portal", portal);
+            parameters.put("target", target);
+            parameters.put("base", base_);
+            parameters.put("on-volume-remove", on_volume_remove);
+            parameters.put("saferemove", saferemove);
+            parameters.put("saferemove-stepsize", saferemove_stepsize);
+            parameters.put("saferemove_throughput", saferemove_throughput);
+            parameters.put("tagged_only", tagged_only);
+            parameters.put("vgname", vgname);
+            parameters.put("thinpool", thinpool);
+            parameters.put("export", export);
+            parameters.put("fast-io-fail-tmo", fast_io_fail_tmo);
+            parameters.put("portals", portals);
+            parameters.put("subsysnqn", subsysnqn);
+            parameters.put("datastore", datastore);
+            parameters.put("encryption-key", encryption_key);
+            parameters.put("fingerprint", fingerprint);
+            parameters.put("master-pubkey", master_pubkey);
+            parameters.put("namespace", namespace_);
+            parameters.put("data-pool", data_pool);
+            parameters.put("krbd", krbd);
+            parameters.put("pool", pool);
+            parameters.put("blocksize", blocksize);
+            parameters.put("comstar_hg", comstar_hg);
+            parameters.put("comstar_tg", comstar_tg);
+            parameters.put("iscsiprovider", iscsiprovider);
+            parameters.put("lio_tpg", lio_tpg);
+            parameters.put("nowritecache", nowritecache);
+            parameters.put("sparse", sparse);
+            parameters.put("zfs-base-path", zfs_base_path);
+            parameters.put("mountpoint", mountpoint);
+            return client.create("/storage", parameters);
+        }
+
+        /**
+         * Create a new storage.
+         * 
+         * @param storage The storage identifier.
+         * @param type    Storage type.
+         *                Enum:
+         *                btrfs,cephfs,cifs,dir,esxi,iscsi,iscsidirect,lvm,lvmthin,nfs,nvmeof,pbs,rbd,zfs,zfspool
+         * @return Result
+         */
+
+        public Result create(String storage, String type) {
+            Map<String, Object> parameters = new HashMap<>();
+            parameters.put("storage", storage);
+            parameters.put("type", type);
+            return client.create("/storage", parameters);
         }
 
     }

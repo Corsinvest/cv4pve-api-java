@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 The major and minor version follow Proxmox VE (9.2.x targets Proxmox VE 9.2); the patch number can include breaking changes, listed under "Changed (breaking)".
 
+## [9.3.0] - 2026-12-09
+
+### Added
+- Api: generated from Proxmox VE 9.3 ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+- Api: storage plugins, `getPlugins().getStorage()` on `/plugins/storage/plugin` and `/plugins/storage/plugin/{plugin}` ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+- Api: multipath, `getCluster().getMultipath()`: `wwid` (`addWwid`, `updateWwid`, `removeWwid`) and `overrides` (`setOverrides`) ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+- Api: SAN, `/cluster/san/status` and `/nodes/{node}/san` (`iscsi`, `luns`, `nvmeof`, with `disconnect` of an NVMe-oF controller); `nvmeofscan` on `/nodes/{node}/scan/nvmeof` ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+- Api: access log, `accessLog` and `accessLogStats` on `/nodes/{node}/access-log` ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+- Api: APT history, `history`, `termlog`, `transactionChangelogs`, `installedChangelog`, `updateChangelogs` on `/nodes/{node}/apt` ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+- Api: guest agent `get-cpustats`, `get-disks`, `get-diskstats`, `get-load` ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+- Api: `maintenanceSet` on `/nodes/{node}/maintenance`; `delete(digest)` on `/storage/{storage}` ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+- Api: new parameters: `sync_time_on_resume` (`vmStart`, `vmResume`, snapshot `rollback`), `noautoscale` (Ceph `setFlags`), `token_policy` (cluster `setOptions`), `skip_freeze_fs` (replication `update`), `expression` (notification matcher `updateMatcher`, `migrate_to_expression` on `getMatcher`), `comment`, `digest`, `rename` (firewall alias `updateAlias`), `ct_zone`, `dedicated_vrf`, `route` (SDN zone `update`), `network` (`updatePoolDeprecated`) ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+
+### Changed (breaking)
+- Api: `/cluster/ha/resources/{sid}/migrate` `migrate(resource_type, node)` was `migrate(node)` ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+- Api: `/cluster/sdn/vnets/{vnet}/ips` `ipcreate`, `ipupdate`, `ipdelete` no longer take `zone` ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+- Api: `/storage/{storage}` `update(type)` takes only the storage type: the options of each storage type are no longer method arguments ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+- Api: the APT history filter is `package_`, because `package` is a Java keyword ([#47](https://github.com/Corsinvest/cv4pve-api-java/pull/47))
+
 ## [9.2.3] - 2026-10-03
 
 ### Added
